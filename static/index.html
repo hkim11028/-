@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE ENTITY // v7.0 OMNI-INTELLIGENCE FULLSTACK ORACLE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-deep: #05080f;
+    --bg-panel: rgba(12, 18, 32, 0.88);
+    --border-glow: rgba(6, 182, 212, 0.28);
+  }
+  body {
+    background: radial-gradient(circle at 20% 0%, #0b162c 0%, #05080f 55%, #020409 100%);
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    min-height: 100vh;
+  }
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid rgba(51, 65, 85, 0.65);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.38);
+  }
+  .panel-cyan { border-color: var(--border-glow); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(16,185,129,0.14));
+    border-color: rgba(6,182,212,0.75);
+    color: #22d3ee;
+    box-shadow: 0 0 14px rgba(6,182,212,0.18);
+  }
+  .subtab-btn.active {
+    background: rgba(6,182,212,0.22);
+    border-color: rgba(6,182,212,0.7);
+    color: #22d3ee;
+  }
+  .pill-active {
+    background: rgba(6, 182, 212, 0.2);
+    border-color: #22d3ee !important;
+    color: #cffafe !important;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  }
+  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: #0b1120; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .pulse-dot { animation: pulseDot 1.6s infinite; }
+</style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30">
+
+<!-- PIN UNLOCK OVERLAY -->
+<div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="panel panel-cyan rounded-2xl max-w-sm w-full p-6 text-center space-y-4">
+    <div class="text-cyan-400 text-xs tracking-[0.25em] mono uppercase">ENTITY SECURITY GATE</div>
+    <h2 class="text-xl font-bold text-white">접속 PIN 인증 필요</h2>
+    <p class="text-xs text-slate-400">서버에 설정된 <span class="mono text-cyan-300">ACCESS_PIN</span>을 입력하면 실시간 시세·뉴스·텔레그램·Gemini AI가 활성화됩니다.</p>
+    <input id="pinInput" type="password" placeholder="PIN 번호 입력" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-center mono text-lg tracking-widest text-white focus:outline-none focus:border-cyan-400" />
+    <div id="pinError" class="text-xs text-rose-400 hidden"></div>
+    <div class="flex gap-2">
+      <button id="pinSubmitBtn" class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">잠금 해제</button>
+      <button id="pinOfflineBtn" class="px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition">오프라인 진입</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOP HEADER -->
+<header class="sticky top-0 z-30 bg-slate-950/88 backdrop-blur-md border-b border-slate-800/80">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <canvas id="entityIris" width="46" height="46" class="rounded-full bg-slate-950 border border-cyan-500/40 shrink-0"></canvas>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wider text-white mono">THE ENTITY <span class="text-cyan-400">// v7.0 OMNI</span></h1>
+          <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] mono border border-amber-500/40 bg-amber-500/10 text-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>초기화 중...
+          </span>
+          <span id="tgHeaderBadge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] mono border border-slate-700 bg-slate-900 text-slate-400">TG: OFF</span>
+        </div>
+        <div class="text-[11px] text-slate-400">Live Fundamentals · News · Macro 11F Neural · 24H Telegram Sentinel</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="syncLiveBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/50 text-cyan-300 transition flex items-center gap-1.5">
+        <span>⟳</span><span>실시간 동기화</span>
+      </button>
+      <select id="pollIntervalSelect" class="bg-slate-900 border border-slate-700 text-xs text-slate-300 rounded-lg px-2 py-1.5 mono focus:outline-none focus:border-cyan-500" title="자동 시세 갱신 주기">
+        <option value="0">자동갱신 OFF</option>
+        <option value="30">30초 갱신</option>
+        <option value="60">60초 갱신</option>
+        <option value="300">5분 갱신</option>
+      </select>
+      <button id="autopilotBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition flex items-center gap-1.5">
+        <span id="autopilotDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="autopilotLabel">자율학습 OFF</span>
+      </button>
+      <button id="ttsQuickBtn" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition" title="엔티티 음성 브리핑">🔊 브리핑</button>
+    </div>
+  </div>
+
+  <!-- QUICK WATCHLIST PILL BAR -->
+  <div class="border-t border-slate-800/70 bg-slate-950/60">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2">
+      <div id="watchlistBar" class="flex-1 flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-0.5"></div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openAddModalBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-emerald-300 transition">+ 종목 추가</button>
+        <button id="openManageModalBtn" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">⚙ 관리</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- LIVE MACRO STRIP & QUOTE STRIP -->
+<section class="max-w-7xl mx-auto px-4 pt-3 space-y-3">
+  <!-- GLOBAL MACRO STRIP -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+    <div class="panel rounded-xl px-3 py-2 flex items-center justify-between">
+      <span class="text-slate-400 font-semibold">KOSPI</span>
+      <span id="macKospi" class="mono text-slate-200">로딩...</span>
+    </div>
+    <div class="panel rounded-xl px-3 py-2 flex items-center justify-between">
+      <span class="text-slate-400 font-semibold">S&amp;P 500</span>
+      <span id="macSp500" class="mono text-slate-200">로딩...</span>
+    </div>
+    <div class="panel rounded-xl px-3 py-2 flex items-center justify-between">
+      <span class="text-slate-400 font-semibold">USD/KRW</span>
+      <span id="macUsdkrw" class="mono text-slate-200">로딩...</span>
+    </div>
+    <div class="panel rounded-xl px-3 py-2 flex items-center justify-between">
+      <span class="text-slate-400 font-semibold">US 10Y 금리</span>
+      <span id="macUs10y" class="mono text-slate-200">로딩...</span>
+    </div>
+  </div>
+
+  <!-- SENTINEL ALERT BANNER -->
+  <div id="sentinelBanner" class="hidden panel border-rose-500/70 bg-rose-950/40 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs text-rose-200">
+    <div class="flex items-center gap-2"><span class="text-rose-400 font-bold">⚠ SENTINEL 경보:</span><span id="sentinelBannerText"></span></div>
+    <button onclick="document.getElementById('sentinelBanner').classList.add('hidden')" class="text-rose-300 hover:text-white px-2">닫기</button>
+  </div>
+
+  <!-- QUOTE STRIP -->
+  <div class="panel panel-cyan rounded-2xl p-4 grid grid-cols-2 md:grid-cols-6 gap-4 items-center">
+    <div class="col-span-2 flex items-center justify-between md:justify-start gap-4">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="qName" class="text-lg font-bold text-white">삼성전자</span>
+          <span id="qSymbol" class="text-xs mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300">005930.KS</span>
+          <span id="qGenBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Gen #0</span>
+        </div>
+        <div class="flex items-baseline gap-2.5 mt-1">
+          <button id="qPriceBtn" class="text-2xl sm:text-3xl font-extrabold mono text-white hover:text-cyan-300 transition text-left" title="클릭하여 현재가 직접 보정">₩0</button>
+          <span id="qChange" class="text-sm font-bold mono text-slate-400">0.00%</span>
+        </div>
+        <div id="qMeta" class="text-[11px] text-slate-400 mono mt-0.5">데이터 대기 중...</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-[11px] text-slate-400">RSI (14)</div>
+      <div id="qRsi" class="text-lg font-bold mono text-cyan-300">-</div>
+      <div id="qRsiTag" class="text-[10px] text-slate-400">중립</div>
+    </div>
+
+    <div>
+      <div class="text-[11px] text-slate-400">연환산 변동성</div>
+      <div id="qVol" class="text-lg font-bold mono text-amber-300">-</div>
+      <div id="qMaTag" class="text-[10px] text-slate-400">MA20/60</div>
+    </div>
+
+    <div class="col-span-2">
+      <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+        <span>52주 최저 <span id="qLow52" class="mono text-slate-300">-</span></span>
+        <span>52주 최고 <span id="qHigh52" class="mono text-slate-300">-</span></span>
+      </div>
+      <div class="h-2 rounded-full bg-slate-800 overflow-hidden relative">
+        <div id="qRangeBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 50%"></div>
+      </div>
+      <div class="flex justify-between items-center mt-1.5 text-[10px] text-slate-400 mono">
+        <span id="qSourceTag">SOURCE: -</span>
+        <span id="qUpdatedAt">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-1" id="tabNav">
+    <button class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab1">1. 코어 · 재무/뉴스 · AI</button>
+    <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab2">2. 거시융합 신경망 (11F)</button>
+    <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab3">3. 백테스팅 · 최적화 · 폭락장</button>
+    <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab4">4. 포트폴리오 상관관계</button>
+    <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab5">5. 복기 장부 · 클라우드 동기화</button>
+    <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700/80 bg-slate-900/70 text-slate-300 whitespace-nowrap transition" data-tab="tab6">6. 24H 텔레그램 · 보정 · 보안</button>
+  </nav>
+</section>
+
+<!-- MAIN CONTENT AREA -->
+<main class="max-w-7xl mx-auto px-4 py-4 pb-16 space-y-4">
+
+  <!-- ==================== TAB 1: CORE + FUNDAMENTALS + NEWS + MULTI-AGENT AI ==================== -->
+  <section id="tab1" class="tab-panel space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">실제 90일 추이 &amp; 30일 몬테카를로 확률 콘 (P10 / P50 / P90)</h2>
+            <p class="text-[11px] text-slate-400">실현 수익률·변동성 기반 350회 GBM 경로 시뮬레이션</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="stressChips">
+            <button data-stress="rate" class="stress-chip px-2.5 py-1 rounded-full text-[11px] border border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400 transition">금리 인상 충격</button>
+            <button data-stress="ai" class="stress-chip px-2.5 py-1 rounded-full text-[11px] border border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400 transition">AI 수요 폭증</button>
+            <button data-stress="geo" class="stress-chip px-2.5 py-1 rounded-full text-[11px] border border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400 transition">지정학 리스크</button>
+            <button data-stress="earn" class="stress-chip px-2.5 py-1 rounded-full text-[11px] border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-400 transition">어닝 서프라이즈</button>
+          </div>
+        </div>
+        <div class="h-64 relative"><canvas id="coreChart"></canvas></div>
+        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2"><div class="text-[10px] text-slate-400">30일 보수적 (P10)</div><div id="mcP10" class="text-sm font-bold mono text-rose-400">-</div></div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2"><div class="text-[10px] text-slate-400">30일 중앙값 (P50)</div><div id="mcP50" class="text-sm font-bold mono text-cyan-300">-</div></div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2"><div class="text-[10px] text-slate-400">30일 낙관적 (P90)</div><div id="mcP90" class="text-sm font-bold mono text-emerald-400">-</div></div>
+        </div>
+      </div>
+
+      <!-- Sentinel Monitor & Action Controls -->
+      <div class="panel rounded-2xl p-4 flex flex-col justify-between space-y-3">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">🛡 감시(Sentinel) &amp; 24H 알림</h3>
+            <button id="registerTgAlertBtn" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-500/50 text-cyan-300 transition">📡 서버 감시 등록</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block"><span class="text-[11px] text-slate-400">목표 익절가</span><input id="senTarget" type="number" step="any" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-emerald-300 focus:outline-none focus:border-cyan-500" /></label>
+            <label class="block"><span class="text-[11px] text-slate-400">손절 경고가</span><input id="senStop" type="number" step="any" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-rose-300 focus:outline-none focus:border-cyan-500" /></label>
+          </div>
+          <label class="block">
+            <span class="text-[11px] text-slate-400">추가 뉴스 · 공시 이슈 주입 (자동 뉴스에 추가 반영)</span>
+            <input id="customIssueInput" type="text" placeholder="아래 실시간 뉴스를 클릭하거나 직접 입력하세요" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500" />
+          </label>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <button id="runBriefingBtn" class="w-full py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white shadow-lg shadow-cyan-950/50 transition">⚡ 재무·뉴스 기반 4인 멀티 에이전트 브리핑</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="runDebateBtn" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition">⚔ 강세 vs 약세 토론</button>
+            <button id="runBlindspotBtn" class="py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 transition">👁 블라인드 스팟</button>
+          </div>
+          <button id="saveCorePredBtn" class="w-full py-1.5 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">📌 현재 시나리오 복기 장부에 기록</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW: FUNDAMENTALS + LIVE NEWS GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-cyan-300 mono">💎 LIVE FUNDAMENTALS (자동 수집 재무지표)</h3>
+          <span id="fundSectorTag" class="text-[10px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">-</span>
+        </div>
+        <div id="fundamentalsGrid" class="grid grid-cols-4 gap-2 text-center text-xs"></div>
+      </div>
+
+      <div class="panel rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-emerald-300 mono">📰 LIVE NEWS RADAR (최신 뉴스 &amp; 감성 태그)</h3>
+          <span id="newsSentimentSummary" class="text-[10px] mono text-slate-400">자동 수집 대기</span>
+        </div>
+        <div id="liveNewsList" class="space-y-1.5 max-h-44 overflow-y-auto scrollbar-thin text-xs"></div>
+      </div>
+    </div>
+
+    <!-- AI OUTPUT DISPLAY -->
+    <div id="aiOutputPanel" class="panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-cyan-400 mono">ENTITY INTELLIGENCE OUTPUT</span>
+          <span id="aiEngineTag" class="text-[10px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">대기 중</span>
+        </div>
+        <span id="aiVerdictBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">분석 버튼을 눌러주세요</span>
+      </div>
+      <div id="aiOutputBody" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3">v7.0부터는 <b>실제 PER/PBR/ROE 재무지표, 자동 수집된 최신 뉴스 6건, 글로벌 거시지표(코스피·S&amp;P500·환율·미10년금리)</b>가 모두 AI 에이전트 프롬프트에 자동 반영됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: MACRO-FUSED 11-FEATURE NEURAL NETWORK ==================== -->
+  <section id="tab2" class="tab-panel hidden space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">🧠 거시융합 신경망 (11F MLP)</h2>
+          <span id="nnGenStatus" class="text-[11px] mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">Gen #0</span>
+        </div>
+        <p class="text-[11px] text-slate-400">기존 7개 차트·수익률 피처에 <b>벤치마크 상대강도(KOSPI/S&amp;P500), USD/KRW 5일 변화율, 미국 10년 국채금리 변화, 20일 변동성 레짐</b> 4개 거시 피처를 날짜 정렬 융합해 학습합니다.</p>
+        <label class="flex items-center gap-2 text-xs text-cyan-300 cursor-pointer bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2">
+          <input id="useMacroFeaturesChk" type="checkbox" checked class="accent-cyan-500" />
+          <span>거시경제 4대 피처 융합 활성화 (11-Feature)</span>
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-[11px] text-slate-400">학습 Epochs
+            <input id="nnEpochs" type="number" min="15" max="200" value="50" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs mono text-white" />
+          </label>
+          <label class="block text-[11px] text-slate-400">자율학습 주기
+            <select id="autoCycleSec" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-white">
+              <option value="8">8초 (빠름)</option>
+              <option value="15" selected>15초 (권장)</option>
+              <option value="30">30초 (절전)</option>
+            </select>
+          </label>
+        </div>
+        <button id="trainNowBtn" class="w-full py-2.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">🚀 11-Feature 신경망 학습 &amp; 검증 실행</button>
+        <button id="saveNnPredBtn" class="w-full py-1.5 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">📌 신경망 5일 예측 복기 장부에 기록</button>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-center">
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">5일 예상 수익률</div><div id="nnPredRet" class="text-sm font-bold mono text-cyan-300">-</div></div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">방향 적중률 (30일)</div><div id="nnDirAcc" class="text-sm font-bold mono text-emerald-300">-</div></div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">RMSE vs 랜덤워크</div><div id="nnRmseCmp" class="text-xs font-bold mono text-slate-200">-</div></div>
+          <div class="bg-slate-900/80 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">Skill Score / 모드</div><div id="nnSkill" class="text-sm font-bold mono text-amber-300">-</div></div>
+        </div>
+        <div id="nnGateMsg" class="text-[11px] text-slate-400 bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">학습 버튼을 누르거나 상단 자율학습을 가동해 주세요.</div>
+      </div>
+
+      <div class="lg:col-span-2 space-y-4">
+        <div class="panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-slate-300">30일 미학습 구간 검증 (실제 주가 vs 신경망 예측) &amp; 향후 10일 외삽</h3>
+            <span id="nnFeatureModeBadge" class="text-[10px] mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">11-Feature 대기</span>
+          </div>
+          <div class="h-56 relative"><canvas id="nnForecastChart"></canvas></div>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-slate-300">실시간 학습 손실(MSE Loss) 곡선 &amp; 자율학습 로그</h3>
+            <span id="nnEpochLabel" class="text-[11px] mono text-cyan-400">Epoch 0</span>
+          </div>
+          <div class="h-36 relative"><canvas id="nnLossChart"></canvas></div>
+          <div id="autoLogBox" class="mt-2 h-20 overflow-y-auto scrollbar-thin bg-slate-950/80 border border-slate-800 rounded-lg p-2 text-[11px] mono text-slate-400 space-y-0.5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: T+1 BACKTEST + AUTO OPTIMIZER + CRASH TIME MACHINE ==================== -->
+  <section id="tab3" class="tab-panel hidden space-y-4">
+    <div class="flex gap-2">
+      <button class="subtab-btn active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300" data-btview="strategy">📊 T+1 전략 백테스팅 &amp; 자동 최적화</button>
+      <button class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300" data-btview="crash">⏳ 역사적 폭락장 타임머신 (2008·2020·2022·2000)</button>
+    </div>
+
+    <!-- SUB-VIEW A: T+1 STRATEGY & OPTIMIZER -->
+    <div id="btSubStrategy" class="space-y-4">
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">T+1 익일 시가 제로 룩어헤드 백테스터</h2>
+            <p class="text-[11px] text-slate-400">전일 종가 신호 → 익일 시가(T+1 Open) 체결 · 한국 거래세(0.15%) · 갭하락 손절 · IS/OOS 자동 최적화</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="runBacktestBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">▶ 실행</button>
+            <button id="runOptimizeBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-600/25 hover:bg-amber-600/45 border border-amber-500/60 text-amber-300 transition">⚡ IS/OOS 자동 최적화</button>
+            <button id="runBtAuditBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/45 border border-emerald-500/60 text-emerald-300 transition">🤖 AI 과적합 감사</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2.5">
+          <label class="block text-[11px] text-slate-400">전략 선택
+            <select id="btStrategy" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+              <option value="sma">골든/데드 크로스 (SMA)</option>
+              <option value="rsi">RSI 역추세 반등</option>
+              <option value="bb">볼린저 밴드 하단 반등</option>
+              <option value="macd">MACD 모멘텀 돌파</option>
+              <option value="entity" selected>엔티티 하이브리드 복합</option>
+            </select>
+          </label>
+          <label class="block text-[11px] text-slate-400">단기/임계 (P1)<input id="btParam1" type="number" value="15" min="3" max="60" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-white" /></label>
+          <label class="block text-[11px] text-slate-400">장기 (P2)<input id="btParam2" type="number" value="45" min="10" max="200" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-white" /></label>
+          <label class="block text-[11px] text-slate-400">수수료+슬리피지(%)<input id="btFee" type="number" step="0.05" value="0.15" min="0" max="1" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-white" /></label>
+          <label class="block text-[11px] text-slate-400">손절매 SL(%)<input id="btSL" type="number" step="1" value="8" min="0" max="40" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-rose-300" /></label>
+          <label class="block text-[11px] text-slate-400">익절매 TP(%)<input id="btTP" type="number" step="1" value="20" min="0" max="100" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs mono text-emerald-300" /></label>
+        </div>
+        <div id="btOptResultBox" class="hidden bg-slate-950/80 border border-amber-500/40 rounded-xl p-3 text-xs text-slate-200"></div>
+        <div id="btAuditResultBox" class="hidden bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3 text-xs text-slate-200"></div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
+        <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">T+1 전략 누적 수익률</div><div id="btRet" class="text-lg font-bold mono text-cyan-300">-</div></div>
+        <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">단순 보유 (B&amp;H)</div><div id="btBhRet" class="text-lg font-bold mono text-slate-200">-</div></div>
+        <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">최대 낙폭 (MDD)</div><div id="btMdd" class="text-lg font-bold mono text-rose-400">-</div></div>
+        <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">승률 / 매매횟수</div><div id="btWin" class="text-lg font-bold mono text-emerald-300">-</div></div>
+        <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">룩어헤드 편향 착시</div><div id="btBias" class="text-lg font-bold mono text-amber-300">-</div></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 panel rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-slate-300 mb-2">누적 자산 곡선 (초기 100 기준 · T+1 전략 vs 단순 보유)</h3>
+          <div class="h-64 relative"><canvas id="btEquityChart"></canvas></div>
+        </div>
+        <div class="panel rounded-2xl p-4 space-y-2">
+          <h3 class="text-xs font-bold text-slate-300">5대 전략 일괄 비교 리더보드</h3>
+          <div id="btLeaderboard" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="panel rounded-2xl p-4">
+        <h3 class="text-xs font-bold text-slate-300 mb-2">최근 매매 체결 장부 (T+1 시가 · 거래세 반영)</h3>
+        <div class="overflow-x-auto max-h-52 scrollbar-thin">
+          <table class="w-full text-left text-xs mono">
+            <thead class="text-slate-400 border-b border-slate-800"><tr><th class="py-1.5 px-2">진입일(T+1)</th><th class="py-1.5 px-2">청산일</th><th class="py-1.5 px-2">진입가</th><th class="py-1.5 px-2">청산가</th><th class="py-1.5 px-2">사유</th><th class="py-1.5 px-2 text-right">순수익률</th></tr></thead>
+            <tbody id="btTradeBody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW B: HISTORICAL CRASH TIME MACHINE -->
+    <div id="btSubCrash" class="hidden space-y-4">
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">⏳ 역사적 폭락장 타임머신 (종목 실제 베타·변동성 반영 스트레스 테스트)</h2>
+            <p class="text-[11px] text-slate-400">현재 선택된 종목의 실제 베타를 과거 4대 대폭락장에 투영해 단순 보유 vs 정액 분할매수(DCA) vs 엔티티 변동성 방어 전략을 비교합니다.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="crashPresetBar">
+            <button data-crash="2008" class="crash-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/25 border border-rose-500/60 text-rose-200">2008 금융위기</button>
+            <button data-crash="2020" class="crash-btn px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300">2020 코로나 쇼크</button>
+            <button data-crash="2022" class="crash-btn px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300">2022 고금리 급락</button>
+            <button data-crash="2000" class="crash-btn px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300">2000 닷컴버블</button>
+          </div>
+        </div>
+        <div id="crashKpiGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="panel rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-slate-300 mb-2">위기 구간 누적 자산 추이 (초기 100 기준)</h3>
+          <div class="h-60 relative"><canvas id="crashNavChart"></canvas></div>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-slate-300 mb-2">Underwater 낙폭 곡선 (MDD 비교 %)</h3>
+          <div class="h-60 relative"><canvas id="crashDdChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: PORTFOLIO CORRELATION HEATMAP ==================== -->
+  <section id="tab4" class="tab-panel hidden space-y-4">
+    <div class="panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-bold text-white">🕸 포트폴리오 동조화 레이더 (병렬 서버 1년 수익률 피어슨 상관계수)</h2>
+        <p class="text-[11px] text-slate-400">워치리스트 종목들의 숨은 쏠림 리스크와 실질 분산 지수(ENB)를 고속 병렬 연산합니다.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="quickAddTltBtn" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300">+ TLT(미국채) 헷지 추가</button>
+        <button id="quickAddGldBtn" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300">+ GLD(금) 헷지 추가</button>
+        <button id="calcCorrBtn" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">⟳ 상관관계 계산</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 panel rounded-2xl p-4 overflow-x-auto">
+        <div id="corrMatrixBox" class="text-xs text-slate-400">계산 버튼을 눌러 상관관계 히트맵을 생성하세요.</div>
+      </div>
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
+          <div class="text-[11px] text-slate-400">실질 분산 종목 수 (ENB)</div>
+          <div id="corrEnb" class="text-2xl font-extrabold mono text-cyan-300 mt-1">-</div>
+          <div id="corrWarn" class="text-xs text-slate-300 mt-1">워치리스트 2종목 이상 필요</div>
+        </div>
+        <div class="text-[11px] text-slate-400 leading-relaxed">
+          상관계수가 <span class="text-rose-400 font-semibold">+0.70 이상</span>인 종목쌍은 하락장에서 동반 급락합니다. 상단 버튼으로 국채(<span class="mono text-cyan-300">TLT</span>)나 금(<span class="mono text-amber-300">GLD</span>)을 추가해 ENB 변화를 바로 확인해 보세요.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: PREDICTION REVIEW LEDGER & CLOUD/JSON BACKUP ==================== -->
+  <section id="tab5" class="tab-panel hidden space-y-4">
+    <div class="panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-bold text-white">📒 AI 예측 복기 장부 · PC↔모바일 서버 동기화 · 뇌 백업</h2>
+        <p class="text-[11px] text-slate-400">기록된 예측을 현재 시세로 채점하고, 워치리스트·학습 가중치·복기 장부를 서버 동기화 또는 JSON으로 백업합니다.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="gradeLedgerBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 transition">✓ 현재가로 일괄 채점</button>
+        <button id="cloudPushBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 transition">☁ 서버에 저장 (푸시)</button>
+        <button id="cloudPullBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-900/40 hover:bg-indigo-800/50 border border-indigo-500/40 text-indigo-300 transition">☁ 서버에서 불러오기</button>
+        <button id="exportBrainBtn" class="px-3 py-1.5 rounded-lg text-xs bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-300 transition">💾 JSON 백업</button>
+        <label class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 cursor-pointer transition">
+          📂 JSON 복원<input id="importBrainInput" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 text-center">
+      <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">총 기록 예측</div><div id="ledTotal" class="text-lg font-bold mono text-white">0</div></div>
+      <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">방향 적중률</div><div id="ledHitRate" class="text-lg font-bold mono text-emerald-400">-</div></div>
+      <div class="panel rounded-xl p-3"><div class="text-[10px] text-slate-400">평균 실제 수익률</div><div id="ledAvgRet" class="text-lg font-bold mono text-cyan-300">-</div></div>
+    </div>
+
+    <div class="panel rounded-2xl p-4 overflow-x-auto">
+      <table class="w-full text-left text-xs mono">
+        <thead class="text-slate-400 border-b border-slate-800">
+          <tr><th class="py-2 px-2">기록 시각</th><th class="py-2 px-2">종목</th><th class="py-2 px-2">출처</th><th class="py-2 px-2">방향</th><th class="py-2 px-2">기준가</th><th class="py-2 px-2">채점가</th><th class="py-2 px-2">결과</th><th class="py-2 px-2 text-right">삭제</th></tr>
+        </thead>
+        <tbody id="ledgerBody" class="divide-y divide-slate-800/60"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: 24H TELEGRAM SENTINEL, CALIBRATION & SECURITY ==================== -->
+  <section id="tab6" class="tab-panel hidden space-y-4">
+    <!-- NEW: 24H TELEGRAM SENTINEL CONTROL CENTER -->
+    <div class="panel panel-cyan rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-white">📡 24시간 텔레그램 실시간 감시 봇 (Server-Side Sentinel)</h2>
+          <p class="text-[11px] text-slate-400">브라우저를 꺼두어도 서버가 목표가·손절가·RSI 이탈을 감시해 텔레그램으로 경보를 보냅니다. Render 환경변수에 <span class="mono text-cyan-300">TELEGRAM_BOT_TOKEN</span>과 <span class="mono text-cyan-300">TELEGRAM_CHAT_ID</span>를 등록하세요.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="tgTestBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/50 text-cyan-300 transition">🔔 텔레그램 테스트 발송</button>
+          <button id="tgCheckNowBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 transition">⚡ 지금 전체 감시 점검</button>
+        </div>
+      </div>
+
+      <div id="serverAlertList" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div class="text-slate-400">
+          <b class="text-amber-300">Render 무료 플랜 절전 방지 + 24H 감시 팁:</b> 무료 크론(cron-job.org / UptimeRobot)에서 10분마다 아래 주소를 GET 호출하도록 등록하세요.
+          <div id="cronUrlText" class="mono text-cyan-300 mt-1 break-all">-</div>
+        </div>
+        <button id="copyCronBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0">주소 복사</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">🎯 현재가 직접 보정 (오프라인 · 미세조정용)</h2>
+        <p class="text-[11px] text-slate-400">알고 있는 실제 현재가를 입력하면 전체 차트와 모든 예측 기준선을 즉시 해당 가격에 맞춥니다.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-[11px] text-slate-400">실제 현재가 (콤마 허용)<input id="calPriceInput" type="text" placeholder="예: 58,400 또는 138.50" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs mono text-white" /></label>
+          <label class="block text-[11px] text-slate-400">보정 방식
+            <select id="calModeSelect" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white">
+              <option value="rescale">전체 차트 비례 보정 (추천)</option>
+              <option value="patch">최신 종가만 패치</option>
+            </select>
+          </label>
+        </div>
+        <button id="applyCalBtn" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">✓ 현재가 보정 적용 및 영속 저장</button>
+      </div>
+
+      <div class="panel rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">🛡 v7.0 풀스택 인프라 &amp; 보안 감사</h2>
+        <div id="securityAuditList" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Smart Table Paste & CSV -->
+    <div class="panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-white">📋 네이버 금융 · 증권사 HTS · 야후 표 붙여넣기 / CSV 로드</h2>
+          <p class="text-[11px] text-slate-400">날짜와 종가(또는 OHLCV) 표를 복사해 붙여넣으면 자동 파싱 및 오름차순 정렬됩니다.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="loadSampleNaverBtn" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">네이버 샘플 넣기</button>
+          <label class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 cursor-pointer">
+            📄 CSV 파일 열기<input id="csvFileInput" type="file" accept=".csv,.txt" class="hidden" />
+          </label>
+        </div>
+      </div>
+      <textarea id="pasteTableInput" rows="4" placeholder="예) 2026.12.18  58,400  상승 900  57,800  58,900  57,500  14,210,300" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs mono text-slate-200 focus:outline-none focus:border-cyan-500"></textarea>
+      <div class="flex items-center justify-between">
+        <span id="pastePreviewStatus" class="text-[11px] text-slate-400 mono">붙여넣기 대기 중...</span>
+        <button id="applyPasteBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">✓ 실데이터 차트에 적용</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ADD STOCK MODAL -->
+<div id="addModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="panel panel-cyan rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-white">+ 관심 종목 빠른 추가</h3>
+      <button id="closeAddModalBtn" class="text-slate-400 hover:text-white text-lg">✕</button>
+    </div>
+    <div class="px-5 pt-3 flex gap-2 border-b border-slate-800 pb-2 text-xs">
+      <button class="add-tab-btn px-3 py-1.5 rounded-lg bg-cyan-600/25 text-cyan-300 font-semibold" data-addtab="catalog">🔍 인기 종목 (37+)</button>
+      <button class="add-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400" data-addtab="custom">✏️ 직접 입력</button>
+      <button class="add-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400" data-addtab="bulk">📋 여러 종목 일괄</button>
+    </div>
+    <div class="p-5 overflow-y-auto scrollbar-thin flex-1 space-y-3">
+      <div id="addPanelCatalog" class="space-y-3">
+        <div class="flex gap-2">
+          <input id="catalogSearch" type="text" placeholder="종목명 또는 티커 검색 (예: 한화, NVDA, 비트코인)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <select id="catalogFilter" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-300">
+            <option value="ALL">전체</option><option value="KR">국내 대표</option><option value="US">미국 빅테크/AI</option><option value="ETF">ETF · 코인</option>
+          </select>
+        </div>
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+      <div id="addPanelCustom" class="hidden space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs text-slate-400">티커 / 종목코드<input id="custSymbol" type="text" placeholder="예: 012450.KS 또는 PLTR" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs mono text-white" /></label>
+          <label class="text-xs text-slate-400">표시 이름<input id="custName" type="text" placeholder="예: 한화에어로스페이스" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" /></label>
+          <label class="text-xs text-slate-400">통화<select id="custCurr" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"><option value="KRW">KRW (₩)</option><option value="USD">USD ($)</option></select></label>
+          <label class="text-xs text-slate-400">참고 현재가 (선택)<input id="custPrice" type="number" step="any" placeholder="비워두면 서버 자동조회" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs mono text-white" /></label>
+        </div>
+        <button id="addCustomConfirmBtn" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">✓ 종목 추가 및 활성화</button>
+      </div>
+      <div id="addPanelBulk" class="hidden space-y-3">
+        <p class="text-xs text-slate-400">한 줄에 하나씩 <span class="mono text-cyan-300">티커 [이름] [현재가]</span> 형식으로 붙여넣으세요.</p>
+        <textarea id="bulkAddTextarea" rows="6" placeholder="012450.KS 한화에어로스페이스&#10;PLTR 팔란티어&#10;AMD AMD&#10;TLT 미국장기국채" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs mono text-white"></textarea>
+        <button id="addBulkConfirmBtn" class="w-full py-2.5 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white">✓ 일괄 추가 실행</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGE WATCHLIST MODAL -->
+<div id="manageModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="panel panel-cyan rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col overflow-hidden">
+    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-white">⚙ 워치리스트 일괄 관리 &amp; 자율학습 대상</h3>
+      <button id="closeManageModalBtn" class="text-slate-400 hover:text-white text-lg">✕</button>
+    </div>
+    <div id="manageList" class="p-4 overflow-y-auto scrollbar-thin space-y-2 flex-1 text-xs"></div>
+    <div class="px-5 py-3 border-t border-slate-800 flex justify-between items-center">
+      <button id="deleteSelectedBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/25 hover:bg-rose-600/45 border border-rose-500/50 text-rose-300">선택 종목 일괄 삭제</button>
+      <button id="closeManageModalBtn2" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNDO / STATUS TOAST -->
+<div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden panel border-cyan-500/60 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl max-w-sm">
+  <span id="toastMsg" class="text-xs text-slate-100"></span>
+  <button id="toastUndoBtn" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-300 shrink-0">↩ 실행 취소</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const escapeHTML = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const fmtPrice = (val, curr) => {
+    if (!Number.isFinite(val)) return '-';
+    return curr === 'KRW' ? '₩' + Math.round(val).toLocaleString('ko-KR') : '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  const fmtCap = (val, curr) => {
+    if (!Number.isFinite(val) || val <= 0) return '-';
+    if (curr === 'KRW') return (val / 1e12).toFixed(1) + '조';
+    if (val >= 1e12) return '$' + (val / 1e12).toFixed(2) + 'T';
+    return '$' + (val / 1e9).toFixed(1) + 'B';
+  };
+  const fmtPct = (v) => (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+  const nowKST = () => new Date().toLocaleTimeString('ko-KR', { hour12: false });
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  const CATALOG = [
+    { symbol: '005930.KS', name: '삼성전자', curr: 'KRW', cat: 'KR', base: 58000, vol: 0.28 },
+    { symbol: '000660.KS', name: 'SK하이닉스', curr: 'KRW', cat: 'KR', base: 195000, vol: 0.39 },
+    { symbol: '035420.KS', name: 'NAVER', curr: 'KRW', cat: 'KR', base: 205000, vol: 0.30 },
+    { symbol: '035720.KS', name: '카카오', curr: 'KRW', cat: 'KR', base: 42000, vol: 0.35 },
+    { symbol: '005380.KS', name: '현대차', curr: 'KRW', cat: 'KR', base: 220000, vol: 0.27 },
+    { symbol: '000270.KS', name: '기아', curr: 'KRW', cat: 'KR', base: 102000, vol: 0.29 },
+    { symbol: '373220.KS', name: 'LG에너지솔루션', curr: 'KRW', cat: 'KR', base: 370000, vol: 0.38 },
+    { symbol: '207940.KS', name: '삼성바이오로직스', curr: 'KRW', cat: 'KR', base: 980000, vol: 0.26 },
+    { symbol: '068270.KS', name: '셀트리온', curr: 'KRW', cat: 'KR', base: 185000, vol: 0.34 },
+    { symbol: '012450.KS', name: '한화에어로스페이스', curr: 'KRW', cat: 'KR', base: 390000, vol: 0.42 },
+    { symbol: '105560.KS', name: 'KB금융', curr: 'KRW', cat: 'KR', base: 88000, vol: 0.25 },
+    { symbol: '005490.KS', name: 'POSCO홀딩스', curr: 'KRW', cat: 'KR', base: 295000, vol: 0.34 },
+    { symbol: '034020.KS', name: '두산에너빌리티', curr: 'KRW', cat: 'KR', base: 23000, vol: 0.45 },
+    { symbol: '247540.KQ', name: '에코프로비엠', curr: 'KRW', cat: 'KR', base: 145000, vol: 0.54 },
+    { symbol: '086520.KQ', name: '에코프로', curr: 'KRW', cat: 'KR', base: 72000, vol: 0.56 },
+    { symbol: '196170.KQ', name: '알테오젠', curr: 'KRW', cat: 'KR', base: 340000, vol: 0.52 },
+    { symbol: 'NVDA', name: '엔비디아', curr: 'USD', cat: 'US', base: 138, vol: 0.50 },
+    { symbol: 'TSLA', name: '테슬라', curr: 'USD', cat: 'US', base: 360, vol: 0.58 },
+    { symbol: 'AAPL', name: '애플', curr: 'USD', cat: 'US', base: 235, vol: 0.24 },
+    { symbol: 'MSFT', name: '마이크로소프트', curr: 'USD', cat: 'US', base: 430, vol: 0.23 },
+    { symbol: 'GOOGL', name: '알파벳(구글)', curr: 'USD', cat: 'US', base: 185, vol: 0.27 },
+    { symbol: 'AMZN', name: '아마존', curr: 'USD', cat: 'US', base: 215, vol: 0.30 },
+    { symbol: 'META', name: '메타', curr: 'USD', cat: 'US', base: 595, vol: 0.36 },
+    { symbol: 'AVGO', name: '브로드컴', curr: 'USD', cat: 'US', base: 195, vol: 0.41 },
+    { symbol: 'AMD', name: 'AMD', curr: 'USD', cat: 'US', base: 135, vol: 0.46 },
+    { symbol: 'PLTR', name: '팔란티어', curr: 'USD', cat: 'US', base: 72, vol: 0.62 },
+    { symbol: 'NFLX', name: '넷플릭스', curr: 'USD', cat: 'US', base: 890, vol: 0.34 },
+    { symbol: 'IONQ', name: '아이온큐', curr: 'USD', cat: 'US', base: 32, vol: 0.78 },
+    { symbol: 'SPY', name: 'S&P500 ETF', curr: 'USD', cat: 'ETF', base: 595, vol: 0.16 },
+    { symbol: 'QQQ', name: '나스닥100 ETF', curr: 'USD', cat: 'ETF', base: 515, vol: 0.21 },
+    { symbol: 'SOXX', name: '미국 반도체 ETF', curr: 'USD', cat: 'ETF', base: 225, vol: 0.33 },
+    { symbol: 'TLT', name: '미국 20년 국채', curr: 'USD', cat: 'ETF', base: 92, vol: 0.17 },
+    { symbol: 'GLD', name: '금 현물 ETF', curr: 'USD', cat: 'ETF', base: 245, vol: 0.15 },
+    { symbol: 'SCHD', name: '미국 배당다우존스', curr: 'USD', cat: 'ETF', base: 84, vol: 0.14 },
+    { symbol: '^KS11', name: '코스피 지수', curr: 'KRW', cat: 'ETF', base: 2520, vol: 0.18 },
+    { symbol: 'BTC-USD', name: '비트코인 (24H)', curr: 'USD', cat: 'ETF', base: 96000, vol: 0.60 },
+    { symbol: 'ETH-USD', name: '이더리움 (24H)', curr: 'USD', cat: 'ETF', base: 3400, vol: 0.68 },
+  ];
+
+  const STORAGE_KEY = 'entity_v70_state';
+  const LEGACY_KEY = 'entity_v62_state';
+  const SESSION_PIN_KEY = 'entity_v70_pin_token';
+
+  const DEFAULT_WATCHLIST = [
+    { symbol: '005930.KS', name: '삼성전자', curr: 'KRW', autoLearn: true },
+    { symbol: '000660.KS', name: 'SK하이닉스', curr: 'KRW', autoLearn: true },
+    { symbol: 'NVDA', name: '엔비디아', curr: 'USD', autoLearn: true },
+    { symbol: 'TSLA', name: '테슬라', curr: 'USD', autoLearn: true },
+    { symbol: 'BTC-USD', name: '비트코인 (24H)', curr: 'USD', autoLearn: true },
+  ];
+
+  const state = {
+    serverOnline: false,
+    pinRequired: false,
+    geminiConfigured: false,
+    telegramConfigured: false,
+    pinToken: sessionStorage.getItem(SESSION_PIN_KEY) || '',
+    activeSymbol: '005930.KS',
+    activeTab: 'tab1',
+    btSubView: 'strategy',
+    activeCrash: '2008',
+    watchlist: [],
+    stockData: {},
+    macro: { snapshot: {}, series: {} },
+    serverAlerts: [],
+    brains: {},
+    ledger: [],
+    stressTags: new Set(),
+    autopilotOn: false,
+    autopilotTimer: null,
+    pollTimer: null,
+    irisMode: 'idle',
+    undoSnapshot: null,
+    undoTimer: null,
+    lastBriefingText: '',
+    lastBacktestSummary: '',
+  };
+
+  const charts = {};
+  function renderChart(id, config) {
+    if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+    const ctx = $(id);
+    if (!ctx) return null;
+    charts[id] = new Chart(ctx, config);
+    return charts[id];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Persistent Storage (with automatic migration from v6.2)
+  // ---------------------------------------------------------------------------
+  function buildSerializableState() {
+    const calibratedOnly = {};
+    for (const [sym, d] of Object.entries(state.stockData)) {
+      if (d && d.calibrated) calibratedOnly[sym] = d;
+    }
+    return {
+      activeSymbol: state.activeSymbol,
+      watchlist: state.watchlist,
+      calibratedData: calibratedOnly,
+      brains: state.brains,
+      ledger: state.ledger.slice(0, 120),
+    };
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializableState())); } catch (e) {}
+  }
+
+  function applyLoadedPayload(p) {
+    state.watchlist = Array.isArray(p.watchlist) && p.watchlist.length ? p.watchlist : [...DEFAULT_WATCHLIST];
+    state.activeSymbol = p.activeSymbol && state.watchlist.some(w => w.symbol === p.activeSymbol) ? p.activeSymbol : state.watchlist[0].symbol;
+    state.brains = p.brains || {};
+    state.ledger = Array.isArray(p.ledger) ? p.ledger : [];
+    if (p.calibratedData) {
+      for (const [sym, d] of Object.entries(p.calibratedData)) state.stockData[sym] = d;
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+      if (raw) { applyLoadedPayload(JSON.parse(raw)); return; }
+    } catch (e) {}
+    state.watchlist = [...DEFAULT_WATCHLIST];
+    state.activeSymbol = state.watchlist[0].symbol;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Quantitative Indicators & Offline Baseline
+  // ---------------------------------------------------------------------------
+  function computeIndicatorsJS(closes) {
+    if (!closes.length) return { rsi14: 50, ma20: 0, ma60: 0, annVol: 0.25, annDrift: 0.05 };
+    const n = closes.length;
+    let gains = 0, losses = 0, cnt = Math.min(14, n - 1);
+    for (let i = n - cnt; i < n; i++) {
+      const d = closes[i] - closes[i - 1];
+      if (d > 0) gains += d; else losses -= d;
+    }
+    const rsi14 = 100 - 100 / (1 + (gains / (cnt || 1)) / ((losses / (cnt || 1)) + 1e-12));
+    const avg = (k) => { const m = Math.min(k, n); let s = 0; for (let i = n - m; i < n; i++) s += closes[i]; return s / m; };
+    const rets = [];
+    for (let i = Math.max(1, n - 252); i < n; i++) rets.push(Math.log(Math.max(closes[i], 1e-6) / Math.max(closes[i - 1], 1e-6)));
+    const mean = rets.reduce((a, b) => a + b, 0) / (rets.length || 1);
+    const variance = rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length || 1);
+    return {
+      rsi14: +rsi14.toFixed(2), ma20: +avg(20).toFixed(4), ma60: +avg(60).toFixed(4),
+      annVol: +Math.max(0.08, Math.min(Math.sqrt(variance * 252), 1.8)).toFixed(4),
+      annDrift: +Math.max(-0.5, Math.min(mean * 252, 0.9)).toFixed(4),
+    };
+  }
+
+  function buildStockRecord(symbol, name, curr, candles, source, calibrated = false, fundamentals = {}, news = []) {
+    const closes = candles.map(c => c.close);
+    const last = candles[candles.length - 1];
+    const prev = candles[candles.length - 2] || last;
+    const recent252 = candles.slice(-252);
+    const high52w = Math.max(...recent252.map(c => c.high));
+    const low52w = Math.min(...recent252.map(c => c.low));
+    const changePct = prev.close ? ((last.close - prev.close) / prev.close) * 100 : 0;
+    return {
+      symbol, name, currency: curr,
+      price: last.close, prevClose: prev.close,
+      change: last.close - prev.close, changePct: +changePct.toFixed(2),
+      high52w, low52w,
+      indicators: computeIndicatorsJS(closes),
+      fundamentals, news, candles, source, calibrated,
+      updatedAt: nowKST(),
+    };
+  }
+
+  function generateOfflineStock(item, customBasePrice = null) {
+    const cat = CATALOG.find(c => c.symbol === item.symbol);
+    const baseTarget = customBasePrice || (cat ? cat.base : (item.curr === 'KRW' ? 50000 : 100));
+    const annVol = cat ? cat.vol : 0.32;
+    const rng = mulberry32(hashStr(item.symbol));
+    const days = 750;
+    const dt = 1 / 252;
+    const rawCloses = [100];
+    for (let i = 1; i < days; i++) {
+      const regimeDrift = Math.sin(i / 110) * 0.14 + 0.06;
+      const u1 = Math.max(1e-7, rng()), u2 = rng();
+      const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+      rawCloses.push(Math.max(1, rawCloses[i - 1] * Math.exp((regimeDrift - 0.5 * annVol * annVol) * dt + annVol * Math.sqrt(dt) * z)));
+    }
+    const scale = baseTarget / rawCloses[rawCloses.length - 1];
+    const candles = [];
+    let d = new Date(Date.now() - days * 1.42 * 86400000);
+    for (let i = 0; i < days; i++) {
+      while (d.getDay() === 0 || d.getDay() === 6) d = new Date(d.getTime() + 86400000);
+      const close = +(rawCloses[i] * scale).toFixed(item.curr === 'KRW' ? 0 : 2);
+      const prevC = i > 0 ? candles[i - 1].close : close;
+      const open = +(prevC * (1 + (rng() - 0.5) * 0.012)).toFixed(item.curr === 'KRW' ? 0 : 2);
+      const spread = 0.006 + rng() * 0.018;
+      const high = +(Math.max(open, close) * (1 + spread * 0.6)).toFixed(item.curr === 'KRW' ? 0 : 2);
+      const low = +(Math.min(open, close) * (1 - spread * 0.6)).toFixed(item.curr === 'KRW' ? 0 : 2);
+      const vol = Math.round((500000 + rng() * 4000000) * (1 + Math.abs(close - open) / (open || 1) * 18));
+      candles.push({ date: d.toISOString().slice(0, 10), open, high, low, close, volume: vol });
+      d = new Date(d.getTime() + 86400000);
+    }
+    return buildStockRecord(item.symbol, item.name, item.curr, candles, 'OFFLINE_QUANT_ENGINE', false);
+  }
+
+  function ensureStockData(symbol) {
+    if (!state.stockData[symbol]) {
+      const item = state.watchlist.find(w => w.symbol === symbol) || { symbol, name: symbol, curr: symbol.endsWith('.KS') || symbol.endsWith('.KQ') ? 'KRW' : 'USD' };
+      state.stockData[symbol] = generateOfflineStock(item);
+    }
+    return state.stockData[symbol];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Server API Client
+  // ---------------------------------------------------------------------------
+  function authHeaders() {
+    const h = { 'Content-Type': 'application/json' };
+    if (state.pinToken) h['X-Entity-Token'] = state.pinToken;
+    return h;
+  }
+
+  async function checkServerHealth() {
+    if (location.protocol === 'file:') { setServerModeUI(false); return false; }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    try {
+      const res = await fetch('/api/health', { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const info = await res.json();
+      state.serverOnline = true;
+      state.pinRequired = !!info.pinRequired;
+      state.geminiConfigured = !!info.geminiConfigured;
+      state.telegramConfigured = !!info.telegramConfigured;
+      setServerModeUI(true);
+      if (state.pinRequired && !state.pinToken) { $('pinModal').classList.remove('hidden'); return false; }
+      return true;
+    } catch (e) {
+      clearTimeout(timer);
+      state.serverOnline = false;
+      setServerModeUI(false);
+      return false;
+    }
+  }
+
+  function setServerModeUI(online) {
+    const badge = $('modeBadge');
+    const tg = $('tgHeaderBadge');
+    if (online) {
+      badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] mono border border-emerald-500/50 bg-emerald-500/15 text-emerald-300';
+      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>LIVE SERVER v7.0';
+      tg.textContent = state.telegramConfigured ? 'TG 24H: ON' : 'TG 24H: 미설정';
+      tg.className = state.telegramConfigured
+        ? 'hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] mono border border-cyan-500/50 bg-cyan-500/15 text-cyan-300'
+        : 'hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] mono border border-slate-700 bg-slate-900 text-slate-400';
+    } else {
+      badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] mono border border-amber-500/40 bg-amber-500/10 text-amber-300';
+      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>OFFLINE AUTONOMOUS';
+      tg.textContent = 'TG: OFFLINE';
+    }
+    const cronUrl = `${location.origin && location.protocol.startsWith('http') ? location.origin : 'https://내서비스.onrender.com'}/api/cron/pulse`;
+    if ($('cronUrlText')) $('cronUrlText').textContent = cronUrl;
+    renderSecurityAudit();
+  }
+
+  async function fetchMacroFromServer() {
+    if (!state.serverOnline) { renderMacroStrip(); return; }
+    try {
+      const res = await fetch('/api/macro?period=5y', { headers: authHeaders() });
+      if (res.ok) {
+        state.macro = await res.json();
+        renderMacroStrip();
+      }
+    } catch (e) {}
+  }
+
+  function renderMacroStrip() {
+    const s = state.macro.snapshot || {};
+    const paint = (id, item, suffix = '') => {
+      const el = $(id);
+      if (!el) return;
+      if (!item) { el.innerHTML = '<span class="text-slate-500">오프라인</span>'; return; }
+      const col = item.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+      const valStr = item.latest >= 100 ? item.latest.toLocaleString('en-US', { maximumFractionDigits: 1 }) : item.latest.toFixed(2);
+      el.innerHTML = `${valStr}${suffix} <span class="${col} text-[10px]">${fmtPct(item.changePct)}</span>`;
+    };
+    paint('macKospi', s.kospi);
+    paint('macSp500', s.sp500);
+    paint('macUsdkrw', s.usdkrw, '원');
+    paint('macUs10y', s.us10y, '%');
+  }
+
+  function macroSummaryText() {
+    const s = state.macro.snapshot || {};
+    const parts = [];
+    if (s.kospi) parts.push(`KOSPI ${s.kospi.latest.toFixed(1)}(${fmtPct(s.kospi.changePct)})`);
+    if (s.sp500) parts.push(`S&P500 ${s.sp500.latest.toFixed(1)}(${fmtPct(s.sp500.changePct)})`);
+    if (s.usdkrw) parts.push(`USD/KRW ${s.usdkrw.latest.toFixed(1)}원(${fmtPct(s.usdkrw.changePct)})`);
+    if (s.us10y) parts.push(`미국10년금리 ${s.us10y.latest.toFixed(2)}%(${fmtPct(s.us10y.changePct)})`);
+    return parts.join(' | ') || '거시지표 오프라인';
+  }
+
+  async function syncStockFromServer(symbol, silent = false) {
+    if (!state.serverOnline) {
+      if (!silent) showToast('오프라인 모드입니다. Tab 6에서 현재가 보정 또는 표 붙여넣기가 가능합니다.');
+      return false;
+    }
+    state.irisMode = 'syncing';
+    try {
+      const res = await fetch(`/api/stock/${encodeURIComponent(symbol)}?period=5y`, { headers: authHeaders() });
+      if (res.status === 401) { $('pinModal').classList.remove('hidden'); state.irisMode = 'idle'; return false; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      const item = state.watchlist.find(w => w.symbol === symbol);
+      const displayName = (item && item.name) ? item.name : d.name;
+      state.stockData[symbol] = { ...d, name: displayName, calibrated: false };
+      if (item && d.currency) item.curr = d.currency;
+      state.irisMode = d.changePct >= 0 ? 'bull' : 'bear';
+      if (!silent) showToast(`실시간 동기화 완료: ${displayName} (${fmtPrice(d.price, d.currency)} · 뉴스 ${(d.news||[]).length}건)`);
+      if (symbol === state.activeSymbol) refreshActiveView();
+      renderWatchlistBar();
+      return true;
+    } catch (e) {
+      state.irisMode = 'idle';
+      if (!silent) showToast(`시세 조회 지연 (${symbol}) — 캐시 데이터 유지`);
+      return false;
+    }
+  }
+
+  async function fetchServerAlerts() {
+    if (!state.serverOnline) { renderServerAlerts(); return; }
+    try {
+      const res = await fetch('/api/alerts', { headers: authHeaders() });
+      if (res.ok) {
+        const j = await res.json();
+        state.serverAlerts = j.alerts || [];
+        state.telegramConfigured = !!j.telegramConfigured;
+        renderServerAlerts();
+      }
+    } catch (e) {}
+  }
+
+  function renderServerAlerts() {
+    const box = $('serverAlertList');
+    if (!box) return;
+    if (!state.serverOnline) {
+      box.innerHTML = '<div class="md:col-span-2 text-slate-500 py-2">서버 연결(Render/로컬) 시 24시간 텔레그램 감시 규칙을 등록·관리할 수 있습니다.</div>';
+      return;
+    }
+    if (!state.serverAlerts.length) {
+      box.innerHTML = '<div class="md:col-span-2 text-slate-400 py-2">등록된 24H 감시 규칙이 없습니다. Tab 1에서 목표가·손절가를 입력하고 <b>📡 서버 감시 등록</b>을 눌러주세요.</div>';
+      return;
+    }
+    box.innerHTML = state.serverAlerts.map(a => `
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <div class="font-bold text-white">${escapeHTML(a.name)} <span class="mono text-[10px] text-cyan-400">${escapeHTML(a.symbol)}</span></div>
+          <div class="mono text-[11px] text-slate-400 mt-0.5">목표: <span class="text-emerald-300">${a.targetPrice || '-'}</span> · 손절: <span class="text-rose-300">${a.stopPrice || '-'}</span> · RSI ${a.rsiLow}/${a.rsiHigh}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${a.lastTriggeredAt ? '최근 발송: ' + escapeHTML(a.lastTriggeredAt) : '감시 대기 중'}</div>
+        </div>
+        <button data-del-alert="${escapeHTML(a.id)}" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px]">삭제</button>
+      </div>
+    `).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Entity Iris Canvas Visualizer
+  // ---------------------------------------------------------------------------
+  function startIrisLoop() {
+    const canvas = $('entityIris');
+    const ctx = canvas.getContext('2d');
+    let angle = 0;
+    function draw() {
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+      const palette = {
+        idle: ['#06b6d4', '#22d3ee'], syncing: ['#38bdf8', '#a5f3fc'],
+        bull: ['#10b981', '#34d399'], bear: ['#f43f5e', '#fb7185'], alert: ['#ef4444', '#fca5a5'],
+      }[state.irisMode] || ['#06b6d4', '#22d3ee'];
+      angle += (state.irisMode === 'syncing' || state.autopilotOn ? 0.065 : 0.018);
+
+      ctx.strokeStyle = palette[0]; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 18, angle, angle + Math.PI * 1.45); ctx.stroke();
+      ctx.strokeStyle = palette[1]; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 6; i++) {
+        const a = -angle * 1.3 + (i * Math.PI) / 3;
+        ctx.beginPath(); ctx.arc(cx, cy, 12, a, a + 0.35); ctx.stroke();
+      }
+      const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, 8);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.45, palette[1]); grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Toast & 6-Second Undo
+  // ---------------------------------------------------------------------------
+  function showToast(msg, withUndo = false) {
+    $('toastMsg').textContent = msg;
+    $('toastUndoBtn').classList.toggle('hidden', !withUndo);
+    $('toastBox').classList.remove('hidden');
+    if (state.undoTimer) clearTimeout(state.undoTimer);
+    state.undoTimer = setTimeout(() => {
+      $('toastBox').classList.add('hidden');
+      if (!withUndo) state.undoSnapshot = null;
+    }, withUndo ? 6000 : 3800);
+  }
+
+  $('toastUndoBtn').addEventListener('click', () => {
+    if (!state.undoSnapshot) return;
+    Object.assign(state, state.undoSnapshot);
+    state.undoSnapshot = null;
+    $('toastBox').classList.add('hidden');
+    saveState(); renderWatchlistBar(); refreshActiveView();
+    showToast('삭제된 종목과 학습 가중치가 완벽하게 복원되었습니다.');
+  });
+
+  // ---------------------------------------------------------------------------
+  // Watchlist Pill Bar
+  // ---------------------------------------------------------------------------
+  function renderWatchlistBar() {
+    $('watchlistBar').innerHTML = state.watchlist.map(item => {
+      const active = item.symbol === state.activeSymbol;
+      const d = state.stockData[item.symbol];
+      const chg = d ? `<span class="mono text-[10px] ${d.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(d.changePct)}</span>` : '';
+      const gen = state.brains[item.symbol] ? `<span class="text-[9px] mono text-cyan-400/90">G${state.brains[item.symbol].gen}</span>` : '';
+      return `
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs whitespace-nowrap cursor-pointer transition ${active ? 'pill-active' : 'bg-slate-900/90 border-slate-700/80 text-slate-300 hover:border-slate-500'}" data-pick="${escapeHTML(item.symbol)}">
+          <span class="font-medium">${escapeHTML(item.name)}</span>${chg}${gen}
+          <button type="button" data-del="${escapeHTML(item.symbol)}" class="ml-0.5 text-slate-500 hover:text-rose-400 font-bold px-0.5" title="종목 제거">×</button>
+        </div>`;
+    }).join('');
+  }
+
+  $('watchlistBar').addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) { e.stopPropagation(); removeStock(delBtn.dataset.del); return; }
+    const pill = e.target.closest('[data-pick]');
+    if (pill) await selectStock(pill.dataset.pick);
+  });
+
+  async function selectStock(symbol) {
+    state.activeSymbol = symbol;
+    ensureStockData(symbol);
+    saveState(); renderWatchlistBar(); refreshActiveView();
+    const d = state.stockData[symbol];
+    if (state.serverOnline && d.source !== 'LIVE_YFINANCE_SERVER_V7' && !d.calibrated) {
+      await syncStockFromServer(symbol, true);
+    }
+  }
+
+  function addStockItem(symbol, name, curr, customPrice = null) {
+    const cleanSym = symbol.trim().toUpperCase();
+    if (!cleanSym || state.watchlist.some(w => w.symbol === cleanSym)) return false;
+    const item = { symbol: cleanSym, name: (name || cleanSym).trim(), curr: curr || (cleanSym.endsWith('.KS') || cleanSym.endsWith('.KQ') ? 'KRW' : 'USD'), autoLearn: true };
+    state.watchlist.push(item);
+    state.stockData[cleanSym] = generateOfflineStock(item, customPrice);
+    if (customPrice) state.stockData[cleanSym].calibrated = true;
+    saveState(); renderWatchlistBar();
+    return true;
+  }
+
+  function removeStock(symbol) {
+    if (state.watchlist.length <= 1) { showToast('최소 1개 종목은 유지되어야 합니다.'); return; }
+    state.undoSnapshot = {
+      watchlist: JSON.parse(JSON.stringify(state.watchlist)),
+      activeSymbol: state.activeSymbol,
+      brains: JSON.parse(JSON.stringify(state.brains)),
+      stockData: { ...state.stockData },
+    };
+    const removed = state.watchlist.find(w => w.symbol === symbol);
+    state.watchlist = state.watchlist.filter(w => w.symbol !== symbol);
+    if (state.activeSymbol === symbol) state.activeSymbol = state.watchlist[0].symbol;
+    saveState(); renderWatchlistBar(); refreshActiveView();
+    showToast(`'${removed ? removed.name : symbol}' 제거됨`, true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Active View Refresh (Quote + Fundamentals + News + Active Tab)
+  // ---------------------------------------------------------------------------
+  function refreshActiveView() {
+    const d = ensureStockData(state.activeSymbol);
+    const brain = state.brains[state.activeSymbol];
+    $('qName').textContent = d.name;
+    $('qSymbol').textContent = d.symbol;
+    $('qGenBadge').textContent = `Gen #${brain ? brain.gen : 0}`;
+    $('qPriceBtn').textContent = fmtPrice(d.price, d.currency);
+    $('qChange').textContent = fmtPct(d.changePct);
+    $('qChange').className = `text-sm font-bold mono ${d.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    $('qMeta').textContent = `${d.candles.length}거래일 · 클릭 시 현재가 직접 보정`;
+
+    const ind = d.indicators || computeIndicatorsJS(d.candles.map(c => c.close));
+    $('qRsi').textContent = ind.rsi14.toFixed(1);
+    $('qRsiTag').textContent = ind.rsi14 >= 70 ? '과매수 경계' : ind.rsi14 <= 30 ? '과매도 반등권' : '중립 구간';
+    $('qVol').textContent = (ind.annVol * 100).toFixed(1) + '%';
+    $('qMaTag').textContent = d.price >= ind.ma20 ? 'MA20 상회 (상승추세)' : 'MA20 하회 (조정구간)';
+
+    $('qLow52').textContent = fmtPrice(d.low52w, d.currency);
+    $('qHigh52').textContent = fmtPrice(d.high52w, d.currency);
+    const pos52 = d.high52w > d.low52w ? Math.max(0, Math.min(100, ((d.price - d.low52w) / (d.high52w - d.low52w)) * 100)) : 50;
+    $('qRangeBar').style.width = pos52.toFixed(1) + '%';
+    $('qSourceTag').textContent = 'SOURCE: ' + d.source;
+    $('qUpdatedAt').textContent = d.updatedAt || nowKST();
+
+    if ($('senTarget').dataset.sym !== d.symbol) {
+      $('senTarget').dataset.sym = d.symbol;
+      $('senTarget').value = +(d.price * 1.10).toFixed(d.currency === 'KRW' ? 0 : 2);
+      $('senStop').value = +(d.price * 0.93).toFixed(d.currency === 'KRW' ? 0 : 2);
+    }
+    checkSentinel(d);
+
+    if (state.activeTab === 'tab1') { renderCoreChart(d); renderFundamentals(d); renderNews(d); }
+    if (state.activeTab === 'tab2') renderNNTabView(d);
+    if (state.activeTab === 'tab3') { if (state.btSubView === 'strategy') runBacktest(); else runCrashSimulation(state.activeCrash); }
+    if (state.activeTab === 'tab5') renderLedger();
+    if (state.activeTab === 'tab6') { renderSecurityAudit(); renderServerAlerts(); }
+  }
+
+  function renderFundamentals(d) {
+    const f = d.fundamentals || {};
+    $('fundSectorTag').textContent = [f.sector, f.industry].filter(Boolean).join(' · ') || '서버 동기화 시 자동 수집';
+    const cells = [
+      ['시가총액', fmtCap(f.marketCap, d.currency)],
+      ['PER', f.trailingPE ? f.trailingPE.toFixed(1) + 'x' : '-'],
+      ['Fwd PER', f.forwardPE ? f.forwardPE.toFixed(1) + 'x' : '-'],
+      ['PBR', f.priceToBook ? f.priceToBook.toFixed(2) + 'x' : '-'],
+      ['ROE', f.roe != null ? f.roe.toFixed(1) + '%' : '-'],
+      ['영업이익률', f.operatingMargin != null ? f.operatingMargin.toFixed(1) + '%' : '-'],
+      ['매출성장률', f.revenueGrowth != null ? fmtPct(f.revenueGrowth) : '-'],
+      ['목표주가', f.targetMeanPrice ? fmtPrice(f.targetMeanPrice, d.currency) : (f.beta ? 'β ' + f.beta.toFixed(2) : '-')],
+    ];
+    $('fundamentalsGrid').innerHTML = cells.map(([k, v]) => `
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2">
+        <div class="text-[10px] text-slate-400">${k}</div>
+        <div class="font-bold mono text-slate-100 mt-0.5 truncate">${escapeHTML(v)}</div>
+      </div>`).join('');
+  }
+
+  function renderNews(d) {
+    const list = d.news || [];
+    if (!list.length) {
+      $('newsSentimentSummary').textContent = state.serverOnline ? '뉴스 없음' : '서버 연결 시 자동 수집';
+      $('liveNewsList').innerHTML = '<div class="text-slate-500 py-4 text-center">실시간 동기화 시 종목별 최신 뉴스 헤드라인과 감성 태그가 자동 표시됩니다.</div>';
+      return;
+    }
+    const pos = list.filter(n => n.sentiment === '긍정').length;
+    const neg = list.filter(n => n.sentiment === '부정').length;
+    $('newsSentimentSummary').textContent = `긍정 ${pos} · 부정 ${neg} · 중립 ${list.length - pos - neg}`;
+    $('liveNewsList').innerHTML = list.map((n, i) => {
+      const badge = n.sentiment === '긍정' ? 'bg-emerald-500/20 text-emerald-300' : n.sentiment === '부정' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-700 text-slate-300';
+      return `
+        <div class="bg-slate-900/75 border border-slate-800 rounded-lg px-2.5 py-2 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badge}">${escapeHTML(n.sentiment)}</span>
+              <span class="text-[10px] text-slate-400 truncate">${escapeHTML(n.publisher)} · ${escapeHTML(n.publishedAt)}</span>
+            </div>
+            ${n.link ? `<a href="${escapeHTML(n.link)}" target="_blank" rel="noopener noreferrer" class="text-slate-200 hover:text-cyan-300 line-clamp-1">${escapeHTML(n.title)}</a>` : `<div class="text-slate-200 line-clamp-1">${escapeHTML(n.title)}</div>`}
+          </div>
+          <button data-inject-news="${i}" class="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-[10px] text-cyan-300 border border-slate-700" title="AI 이슈에 주입">주입</button>
+        </div>`;
+    }).join('');
+  }
+
+  $('liveNewsList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-inject-news]');
+    if (!btn) return;
+    const d = ensureStockData(state.activeSymbol);
+    const n = (d.news || [])[Number(btn.dataset.injectNews)];
+    if (n) { $('customIssueInput').value = n.title; showToast('뉴스 헤드라인이 AI 이슈 입력창에 주입되었습니다.'); }
+  });
+
+  function checkSentinel(d) {
+    const target = parseFloat($('senTarget').value), stop = parseFloat($('senStop').value);
+    const alerts = [];
+    if (Number.isFinite(target) && d.price >= target) alerts.push(`목표 익절가(${fmtPrice(target, d.currency)}) 도달!`);
+    if (Number.isFinite(stop) && d.price <= stop) alerts.push(`손절 경고가(${fmtPrice(stop, d.currency)}) 하향 이탈!`);
+    if (d.indicators && d.indicators.rsi14 >= 75) alerts.push(`RSI ${d.indicators.rsi14} 과매수 경보!`);
+    if (d.indicators && d.indicators.rsi14 <= 25) alerts.push(`RSI ${d.indicators.rsi14} 과매도 경보!`);
+    if (alerts.length) {
+      $('sentinelBannerText').textContent = `[${d.name}] ` + alerts.join(' / ');
+      $('sentinelBanner').classList.remove('hidden');
+      state.irisMode = 'alert';
+    } else {
+      $('sentinelBanner').classList.add('hidden');
+      state.irisMode = d.changePct >= 0 ? 'bull' : 'bear';
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 1: Core Monte Carlo Chart & Grounded Multi-Agent AI
+  // ---------------------------------------------------------------------------
+  function renderCoreChart(d) {
+    const hist = d.candles.slice(-90), ind = d.indicators;
+    let drift = ind.annDrift, vol = ind.annVol;
+    if (state.stressTags.has('rate')) { drift -= 0.14; vol += 0.08; }
+    if (state.stressTags.has('ai'))   { drift += 0.22; vol += 0.05; }
+    if (state.stressTags.has('geo'))  { drift -= 0.18; vol += 0.14; }
+    if (state.stressTags.has('earn')) { drift += 0.16; }
+
+    const horizon = 30, sims = 350, dt = 1 / 252;
+    const rng = mulberry32(hashStr(d.symbol + Array.from(state.stressTags).join(',')));
+    const paths = Array.from({ length: horizon }, () => []);
+    for (let s = 0; s < sims; s++) {
+      let p = d.price;
+      for (let t = 0; t < horizon; t++) {
+        const u1 = Math.max(1e-7, rng()), u2 = rng();
+        const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        p *= Math.exp((drift - 0.5 * vol * vol) * dt + vol * Math.sqrt(dt) * z);
+        paths[t].push(p);
+      }
+    }
+    const p10 = [], p50 = [], p90 = [];
+    for (let t = 0; t < horizon; t++) {
+      paths[t].sort((a, b) => a - b);
+      p10.push(paths[t][Math.floor(sims * 0.10)]);
+      p50.push(paths[t][Math.floor(sims * 0.50)]);
+      p90.push(paths[t][Math.floor(sims * 0.90)]);
+    }
+    $('mcP10').textContent = fmtPrice(p10[horizon - 1], d.currency);
+    $('mcP50').textContent = fmtPrice(p50[horizon - 1], d.currency);
+    $('mcP90').textContent = fmtPrice(p90[horizon - 1], d.currency);
+
+    const labels = [...hist.map(c => c.date.slice(5)), ...Array.from({ length: horizon }, (_, i) => `+${i + 1}D`)];
+    const pad = Array(hist.length - 1).fill(null);
+    renderChart('coreChart', {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: '실제 주가', data: [...hist.map(c => c.close), ...Array(horizon).fill(null)], borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0, tension: 0.15 },
+          { label: 'P90 (상단)', data: [...pad, d.price, ...p90], borderColor: 'rgba(16,185,129,0.75)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+          { label: 'P50 (중앙)', data: [...pad, d.price, ...p50], borderColor: '#22d3ee', borderWidth: 2, pointRadius: 0 },
+          { label: 'P10 (하단)', data: [...pad, d.price, ...p10], borderColor: 'rgba(244,63,94,0.75)', borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0 },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+        scales: { x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: 'rgba(30,41,59,0.5)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } }
+      }
+    });
+  }
+
+  async function runAIAnalysis(mode, extraSummary = '') {
+    const d = ensureStockData(state.activeSymbol);
+    const ind = d.indicators;
+    if (mode !== 'backtest_audit') {
+      $('aiEngineTag').textContent = '재무·뉴스·거시 연산 중...';
+      $('aiVerdictBadge').textContent = 'ENTITY 분석 실행 중';
+    }
+    let payload = null, usedGemini = false;
+    if (state.serverOnline) {
+      try {
+        const res = await fetch('/api/ai/analyze', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({
+            mode, symbol: d.symbol, name: d.name, currency: d.currency,
+            price: d.price, changePct: d.changePct, rsi14: ind.rsi14,
+            ma20: ind.ma20, ma60: ind.ma60, annVol: ind.annVol,
+            high52w: d.high52w, low52w: d.low52w,
+            customIssue: $('customIssueInput').value.trim(),
+            stressTags: Array.from(state.stressTags),
+            fundamentals: d.fundamentals || {},
+            newsHeadlines: (d.news || []).map(n => `[${n.sentiment}] ${n.title}`),
+            macroSummary: macroSummaryText(),
+            backtestSummary: extraSummary,
+          })
+        });
+        if (res.ok) { const j = await res.json(); if (j.usedGemini && j.data) { usedGemini = true; payload = j.data; } }
+      } catch (e) {}
+    }
+
+    if (!payload) payload = buildLocalQuantAI(mode, d, extraSummary);
+    if (mode === 'backtest_audit') return { usedGemini, data: payload };
+
+    $('aiEngineTag').textContent = usedGemini ? 'SERVER GEMINI AI (재무·뉴스·거시 융합)' : 'LOCAL QUANT SYNTHESIS (재무·뉴스 반영)';
+    const body = $('aiOutputBody');
+    if (mode === 'briefing') {
+      $('aiVerdictBadge').textContent = `${payload.verdict} (신뢰도 ${payload.confidence}%)`;
+      state.lastBriefingText = `${d.name} 엔티티 브리핑. 최종 판정 ${payload.verdict}, 신뢰도 ${payload.confidence}퍼센트. ${payload.core}`;
+      body.innerHTML = `
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3"><div class="text-cyan-400 font-bold mb-1">📈 차트·추세 에이전트</div><p>${escapeHTML(payload.technical)}</p></div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3"><div class="text-emerald-400 font-bold mb-1">💎 펀더멘털 에이전트</div><p>${escapeHTML(payload.fundamental)}</p></div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3"><div class="text-amber-400 font-bold mb-1">🌐 뉴스·거시 에이전트</div><p>${escapeHTML(payload.macro)}</p></div>
+        <div class="bg-slate-900/80 border border-cyan-500/40 rounded-xl p-3"><div class="text-white font-bold mb-1">👁 ENTITY 코어 최종 판정</div><p class="mb-2">${escapeHTML(payload.core)}</p><ul class="list-disc pl-4 text-slate-400 space-y-0.5">${(payload.checklist || []).map(c => `<li>${escapeHTML(c)}</li>`).join('')}</ul></div>`;
+    } else if (mode === 'debate') {
+      $('aiVerdictBadge').textContent = `승자: ${payload.winner} (강세 점수 ${payload.bullScore}%)`;
+      body.innerHTML = `
+        <div class="bg-emerald-950/25 border border-emerald-500/35 rounded-xl p-3 space-y-2"><div class="text-emerald-400 font-bold">🐂 강세(BULL) 에이전트</div><p><b>[R1]</b> ${escapeHTML(payload.bullR1)}</p><p><b>[R2]</b> ${escapeHTML(payload.bullR2)}</p></div>
+        <div class="bg-rose-950/25 border border-rose-500/35 rounded-xl p-3 space-y-2"><div class="text-rose-400 font-bold">🐻 약세(BEAR) 에이전트</div><p><b>[R1]</b> ${escapeHTML(payload.bearR1)}</p><p><b>[R2]</b> ${escapeHTML(payload.bearR2)}</p></div>
+        <div class="md:col-span-2 bg-slate-900/80 border border-cyan-500/40 rounded-xl p-3"><div class="text-cyan-300 font-bold mb-1">⚖ ENTITY 코어 최종 심판</div><p>${escapeHTML(payload.judge)}</p></div>`;
+    } else {
+      $('aiVerdictBadge').textContent = '이단 헌트 블라인드 스팟 3건 탐지';
+      body.innerHTML = (payload.items || []).map((it, idx) => `
+        <div class="bg-rose-950/20 border border-rose-500/35 rounded-xl p-3 ${idx === 2 ? 'md:col-span-2' : ''}">
+          <div class="flex justify-between items-center mb-1"><span class="font-bold text-rose-300">⚠ #${idx + 1} ${escapeHTML(it.title)}</span><span class="text-[10px] mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-200">확률:${escapeHTML(it.probability)} · 충격:${escapeHTML(it.impact)}</span></div>
+          <p class="text-slate-300">${escapeHTML(it.detail)}</p>
+        </div>`).join('');
+    }
+  }
+
+  function buildLocalQuantAI(mode, d, extraSummary = '') {
+    const ind = d.indicators, f = d.fundamentals || {}, news = d.news || [];
+    const posN = news.filter(n => n.sentiment === '긍정').length, negN = news.filter(n => n.sentiment === '부정').length;
+    const above20 = d.price >= ind.ma20, above60 = d.price >= ind.ma60;
+    const pos52 = d.high52w > d.low52w ? ((d.price - d.low52w) / (d.high52w - d.low52w)) * 100 : 50;
+    const bullScore = Math.max(15, Math.min(88, Math.round(50 + (above20 ? 11 : -11) + (above60 ? 9 : -9) + (50 - ind.rsi14) * 0.3 + (posN - negN) * 4)));
+    const verdict = bullScore >= 60 ? '강세 우위' : bullScore <= 42 ? '약세 경계' : '중립 관망';
+
+    if (mode === 'backtest_audit') {
+      return {
+        grade: 'B', overfitRisk: extraSummary.includes('과적합 경계') ? '높음' : '보통',
+        summary: `T+1 익일 시가 체결 및 거래세 반영 결과(${extraSummary || '표준 파라미터'})를 점검했습니다. 수익률보다 최대 낙폭(MDD)과 Out-of-Sample 구간 방어력을 우선 검토해야 합니다.`,
+        actions: ['손절(SL) 6~10% 구간에서 갭하락 리스크 점검', '11-Feature 신경망 Skill Score > 0%와 교차 확인']
+      };
+    }
+    if (mode === 'briefing') {
+      const peTxt = f.trailingPE ? `PER ${f.trailingPE.toFixed(1)}배, PBR ${f.priceToBook ? f.priceToBook.toFixed(2) : '-'}배` : '밸류에이션 지표 수집 대기';
+      const tgTxt = f.targetMeanPrice ? `애널리스트 평균 목표가(${fmtPrice(f.targetMeanPrice, d.currency)}) 대비 ${fmtPct((f.targetMeanPrice / d.price - 1) * 100)} 여력` : `52주 레인지 ${pos52.toFixed(1)}% 위치`;
+      const newsTxt = news.length ? `수집된 최신 뉴스 ${news.length}건(긍정 ${posN}/부정 ${negN}) 기준 '${news[0].title.slice(0, 42)}...' 이슈가 핵심 촉매입니다.` : '실시간 뉴스 수집 대기 상태입니다.';
+      return {
+        verdict, confidence: Math.max(56, Math.min(89, Math.abs(bullScore - 50) * 1.4 + 55)) | 0,
+        technical: `${d.name} 현재가 ${fmtPrice(d.price, d.currency)}는 20일선 ${above20 ? '상단 지지' : '하단 저항'} 구간이며 RSI(14)는 ${ind.rsi14.toFixed(1)}입니다.`,
+        fundamental: `${peTxt}이며 ${tgTxt}입니다. 연환산 변동성 ${(ind.annVol * 100).toFixed(1)}%를 고려한 비중 조절이 필요합니다.`,
+        macro: `${newsTxt} 현재 거시 환경(${macroSummaryText()})에 따른 수급 민감도를 주시해야 합니다.`,
+        core: `재무·뉴스·거시 통합 스코어 ${bullScore}/100으로 '${verdict}' 의견을 제시합니다. 손절선(${fmtPrice(parseFloat($('senStop').value) || d.price * 0.93, d.currency)})과 텔레그램 24H 감시를 함께 가동하세요.`,
+        checklist: ['단일 종목 비중 25% 상한 준수', '거시 금리·환율 급변 시 헷지(TLT/GLD) 비중 점검', 'T+1 백테스팅 OOS 검증 및 11F 신경망 동시 확인']
+      };
+    }
+    if (mode === 'debate') {
+      return {
+        bullR1: `${f.targetMeanPrice ? `컨센서스 목표가(${fmtPrice(f.targetMeanPrice, d.currency)})` : '중기 추세 및 52주 레인지'}와 최신 긍정 뉴스(${posN}건)가 상방 모멘텀을 뒷받침합니다.`,
+        bearR1: `연환산 변동성 ${(ind.annVol * 100).toFixed(1)}%와 ${f.trailingPE ? `PER ${f.trailingPE.toFixed(1)}배 밸류 부담` : '매크로 불확실성'}이 하방 리스크를 키웁니다.`,
+        bullR2: `RSI ${ind.rsi14.toFixed(1)} 구간에서 분할 매수 시 기대손익비가 유리합니다.`,
+        bearR2: `거시 환경(${macroSummaryText()})이 흔들릴 경우 부정 헤드라인(${negN}건)과 맞물려 동반 급락 위험이 큽니다.`,
+        winner: bullScore >= 56 ? 'BULL' : bullScore <= 44 ? 'BEAR' : 'DRAW',
+        bullScore,
+        judge: `재무·뉴스·거시 지표를 종합한 결과 ${bullScore >= 56 ? '강세 논리' : bullScore <= 44 ? '약세 경계 논리' : '중립 균형'}가 우세합니다.`
+      };
+    }
+    return {
+      items: [
+        { title: '거시 금리·환율 레짐 급변', detail: `현재 거시 환경(${macroSummaryText()})이 안정적이라는 전제가 무너지고 미 10년 국채금리나 원/달러 환율이 급등하면 멀티플이 즉각 축소됩니다.`, probability: '보통', impact: '치명적' },
+        { title: '실적 가이던스 및 목표주가 하향 연쇄', detail: `${f.trailingPE ? `현재 PER ${f.trailingPE.toFixed(1)}배에 반영된 성장 기대` : '시장 컨센서스'}가 다음 분기 실적에서 10%만 빗나가도 기관 수급이 급격히 이탈합니다.`, probability: '보통', impact: '높음' },
+        { title: '뉴스 감성 반전과 동종 섹터 동조화', detail: `현재 뉴스 흐름(${news.length}건)과 무관한 돌발 규제·공급망 충격 시 포트폴리오 내 상관계수가 0.9로 치솟아 분산 효과가 사라집니다.`, probability: '낮음', impact: '치명적' },
+      ]
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 2: Macro-Fused 11-Feature Pure-JS MLP Neural Network
+  // ---------------------------------------------------------------------------
+  function lookupMacroVal(seriesObj, dateStr) {
+    if (!seriesObj) return null;
+    if (seriesObj[dateStr] !== undefined) return seriesObj[dateStr];
+    // Look back up to 5 calendar days for holiday alignment
+    const dt = new Date(dateStr + 'T00:00:00Z');
+    for (let k = 1; k <= 5; k++) {
+      const prev = new Date(dt.getTime() - k * 86400000).toISOString().slice(0, 10);
+      if (seriesObj[prev] !== undefined) return seriesObj[prev];
+    }
+    return null;
+  }
+
+  function buildFeatures11(candles, symbol, useMacro) {
+    const X = [], y = [], dates = [], closes = [];
+    const c = candles.map(k => k.close), v = candles.map(k => k.volume || 1);
+    const horizon = 5;
+    const isKR = symbol.endsWith('.KS') || symbol.endsWith('.KQ');
+    const ms = state.macro.series || {};
+    const benchSeries = isKR ? ms.kospi : ms.sp500;
+    const hasMacro = useMacro && benchSeries && Object.keys(benchSeries).length > 40;
+
+    const getVec = (i) => {
+      const r1 = Math.log(c[i] / c[i - 1]);
+      const r5 = Math.log(c[i] / c[i - 5]);
+      const r20 = Math.log(c[i] / c[i - 20]);
+      let ma20 = 0, ma60 = 0, v20 = 0, g = 0, l = 0;
+      for (let j = i - 19; j <= i; j++) { ma20 += c[j]; v20 += v[j]; }
+      for (let j = i - 59; j <= i; j++) ma60 += c[j];
+      ma20 /= 20; ma60 /= 60; v20 /= 20;
+      for (let j = i - 13; j <= i; j++) { const d = c[j] - c[j - 1]; if (d > 0) g += d; else l -= d; }
+      const disp20 = (c[i] - ma20) / (ma20 || 1);
+      const disp60 = (c[i] - ma60) / (ma60 || 1);
+      const rsiNorm = ((100 - 100 / (1 + g / (l + 1e-9))) - 50) / 50;
+      const volRatio = Math.max(-2, Math.min(2, Math.log((v[i] + 1) / (v20 + 1))));
+      const base7 = [r1 * 15, r5 * 6, r20 * 3, disp20 * 5, disp60 * 3, rsiNorm, volRatio];
+      if (!hasMacro) return base7;
+
+      // 4 Macro Features: Benchmark Relative Strength (5d), USD/KRW 5d chg, US10Y 5d chg, 20d Vol Regime
+      const dtNow = candles[i].date, dtPrev5 = candles[i - 5].date;
+      const bNow = lookupMacroVal(benchSeries, dtNow), bPrev = lookupMacroVal(benchSeries, dtPrev5);
+      const benchRet5 = (bNow && bPrev) ? Math.log(bNow / bPrev) : 0;
+      const relStrength = Math.max(-2, Math.min(2, (r5 - benchRet5) * 6));
+
+      const fxNow = lookupMacroVal(ms.usdkrw, dtNow), fxPrev = lookupMacroVal(ms.usdkrw, dtPrev5);
+      const fxChg5 = (fxNow && fxPrev) ? Math.max(-2, Math.min(2, Math.log(fxNow / fxPrev) * 20)) : 0;
+
+      const yNow = lookupMacroVal(ms.us10y, dtNow), yPrev = lookupMacroVal(ms.us10y, dtPrev5);
+      const yChg5 = (yNow && yPrev) ? Math.max(-2, Math.min(2, ((yNow - yPrev) / (yPrev || 1)) * 10)) : 0;
+
+      let rv = 0;
+      for (let j = i - 19; j <= i; j++) { const lr = Math.log(c[j] / c[j - 1]); rv += lr * lr; }
+      const volRegime = Math.max(-2, Math.min(2, (Math.sqrt(rv / 20 * 252) - 0.30) * 3));
+      return [...base7, relStrength, fxChg5, yChg5, volRegime];
+    };
+
+    for (let i = 60; i < c.length - horizon; i++) {
+      X.push(getVec(i));
+      y.push(Math.max(-0.25, Math.min(0.25, Math.log(c[i + horizon] / c[i]))));
+      dates.push(candles[i + horizon].date);
+      closes.push(c[i]);
+    }
+    return { X, y, dates, closes, latestX: getVec(c.length - 1), inDim: hasMacro ? 11 : 7 };
+  }
+
+  function createWeights(inDim, hidDim, seed) {
+    const rng = mulberry32(seed);
+    const s1 = Math.sqrt(2 / (inDim + hidDim));
+    return {
+      W1: Array.from({ length: hidDim }, () => Array.from({ length: inDim }, () => (rng() * 2 - 1) * s1)),
+      b1: Array(hidDim).fill(0),
+      W2: Array.from({ length: hidDim }, () => (rng() * 2 - 1) * 0.15),
+      b2: 0,
+    };
+  }
+
+  function forwardMLP(w, x) {
+    const h = w.b1.map((b, j) => {
+      let sum = b; const row = w.W1[j];
+      for (let k = 0; k < x.length; k++) sum += row[k] * x[k];
+      return Math.tanh(sum);
+    });
+    let out = w.b2;
+    for (let j = 0; j < h.length; j++) out += w.W2[j] * h[j];
+    return { h, out };
+  }
+
+  async function trainNeuralNet(symbol, epochs = 50, silent = false) {
+    const d = ensureStockData(symbol);
+    if (d.candles.length < 110) return null;
+    const useMacro = $('useMacroFeaturesChk') ? $('useMacroFeaturesChk').checked : true;
+    const { X, y, dates, closes, latestX, inDim } = buildFeatures11(d.candles, symbol, useMacro);
+    const valSize = Math.min(30, Math.floor(X.length * 0.2));
+    const trainN = X.length - valSize;
+    const hidDim = inDim === 11 ? 16 : 14;
+
+    const existing = state.brains[symbol];
+    const canReuse = existing && existing.weights && existing.weights.W1[0].length === inDim;
+    const w = canReuse ? JSON.parse(JSON.stringify(existing.weights)) : createWeights(inDim, hidDim, hashStr(symbol) + Date.now());
+
+    const mW1 = w.W1.map(r => r.map(() => 0)), vW1 = w.W1.map(r => r.map(() => 0));
+    const mb1 = w.b1.map(() => 0), vb1 = w.b1.map(() => 0);
+    const mW2 = w.W2.map(() => 0), vW2 = w.W2.map(() => 0);
+    let mb2 = 0, vb2 = 0, step = 0;
+    const lr = 0.008, b1A = 0.9, b2A = 0.999, eps = 1e-8;
+    const losses = [];
+
+    for (let ep = 1; ep <= epochs; ep++) {
+      const gW1 = w.W1.map(r => r.map(() => 0)), gb1 = w.b1.map(() => 0), gW2 = w.W2.map(() => 0);
+      let gb2 = 0, mse = 0;
+      for (let i = 0; i < trainN; i++) {
+        const { h, out } = forwardMLP(w, X[i]);
+        const err = out - y[i]; mse += err * err;
+        const dOut = (2 * err) / trainN; gb2 += dOut;
+        for (let j = 0; j < hidDim; j++) {
+          gW2[j] += dOut * h[j] + 1.5e-4 * w.W2[j];
+          const dh = dOut * w.W2[j] * (1 - h[j] * h[j]);
+          gb1[j] += dh;
+          for (let k = 0; k < inDim; k++) gW1[j][k] += dh * X[i][k] + 1.5e-4 * w.W1[j][k];
+        }
+      }
+      step++;
+      const bc1 = 1 - b1A ** step, bc2 = 1 - b2A ** step;
+      mb2 = b1A * mb2 + (1 - b1A) * gb2; vb2 = b2A * vb2 + (1 - b2A) * gb2 * gb2;
+      w.b2 -= lr * (mb2 / bc1) / (Math.sqrt(vb2 / bc2) + eps);
+      for (let j = 0; j < hidDim; j++) {
+        mW2[j] = b1A * mW2[j] + (1 - b1A) * gW2[j]; vW2[j] = b2A * vW2[j] + (1 - b2A) * gW2[j] * gW2[j];
+        w.W2[j] -= lr * (mW2[j] / bc1) / (Math.sqrt(vW2[j] / bc2) + eps);
+        mb1[j] = b1A * mb1[j] + (1 - b1A) * gb1[j]; vb1[j] = b2A * vb1[j] + (1 - b2A) * gb1[j] * gb1[j];
+        w.b1[j] -= lr * (mb1[j] / bc1) / (Math.sqrt(vb1[j] / bc2) + eps);
+        for (let k = 0; k < inDim; k++) {
+          mW1[j][k] = b1A * mW1[j][k] + (1 - b1A) * gW1[j][k]; vW1[j][k] = b2A * vW1[j][k] + (1 - b2A) * gW1[j][k] * gW1[j][k];
+          w.W1[j][k] -= lr * (mW1[j][k] / bc1) / (Math.sqrt(vW1[j][k] / bc2) + eps);
+        }
+      }
+      losses.push(mse / trainN);
+      if (!silent && ep % 5 === 0) {
+        if ($('nnEpochLabel')) $('nnEpochLabel').textContent = `Epoch ${ep}/${epochs} · ${inDim}F · Loss ${(mse / trainN).toFixed(6)}`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    let sqErr = 0, rwSqErr = 0, dirHits = 0;
+    const valActualPrices = [], valPredPrices = [], valLabels = [];
+    for (let i = trainN; i < X.length; i++) {
+      const predR = Math.max(-0.20, Math.min(0.20, forwardMLP(w, X[i]).out));
+      const trueR = y[i];
+      sqErr += (predR - trueR) ** 2; rwSqErr += trueR ** 2;
+      if ((predR >= 0 && trueR >= 0) || (predR < 0 && trueR < 0)) dirHits++;
+      valLabels.push(dates[i].slice(5));
+      valActualPrices.push(closes[i] * Math.exp(trueR));
+      valPredPrices.push(closes[i] * Math.exp(predR));
+    }
+    const rmse = Math.sqrt(sqErr / valSize), rwRmse = Math.sqrt(rwSqErr / valSize);
+    const skill = (1 - rmse / (rwRmse + 1e-9)) * 100;
+    const dirAcc = (dirHits / valSize) * 100;
+    const predRet5d = Math.max(-0.18, Math.min(0.18, forwardMLP(w, latestX).out));
+
+    let promoted = false;
+    const prevBest = (existing && canReuse) ? existing.bestRmse : Infinity;
+    if (rmse <= prevBest * 1.005 || !canReuse) {
+      promoted = true;
+      state.brains[symbol] = {
+        gen: (existing ? existing.gen : 0) + 1, inDim,
+        bestRmse: +rmse.toFixed(5), rwRmse: +rwRmse.toFixed(5),
+        skill: +skill.toFixed(2), dirAcc: +dirAcc.toFixed(1),
+        predRet5d: +(predRet5d * 100).toFixed(2),
+        weights: w, losses, valLabels, valActualPrices, valPredPrices, updatedAt: nowKST(),
+      };
+      saveState();
+    }
+
+    appendAutoLog(`[${nowKST()}] ${d.name} (${inDim}F) | RMSE ${(rmse*100).toFixed(2)}% vs RW ${(rwRmse*100).toFixed(2)}% | Skill ${fmtPct(skill)} → ${promoted ? '🏆 Gen #' + state.brains[symbol].gen : '🛡 과적합 기각'}`);
+    renderWatchlistBar();
+    if (symbol === state.activeSymbol) {
+      $('qGenBadge').textContent = `Gen #${state.brains[symbol] ? state.brains[symbol].gen : 0}`;
+      renderNNTabView(d, promoted ? `🏆 ${inDim}-Feature 미학습 검증 통과 — 챔피언 승격 및 저장 완료.` : '🛡 과적합 차단 게이트 작동 — 기존 챔피언 유지.');
+    }
+    return { promoted, rmse, skill };
+  }
+
+  function appendAutoLog(line) {
+    const box = $('autoLogBox'); if (!box) return;
+    const div = document.createElement('div'); div.textContent = line; box.prepend(div);
+    while (box.children.length > 40) box.lastChild.remove();
+  }
+
+  function renderNNTabView(d, gateMsg = null) {
+    const b = state.brains[d.symbol];
+    $('nnGenStatus').textContent = `Gen #${b ? b.gen : 0}`;
+    if (!b) {
+      $('nnPredRet').textContent = '-'; $('nnDirAcc').textContent = '-';
+      $('nnRmseCmp').textContent = '-'; $('nnSkill').textContent = '-';
+      $('nnFeatureModeBadge').textContent = Object.keys(state.macro.series || {}).length ? '11-Feature 거시융합 준비됨' : '7-Feature 오프라인 모드';
+      if (gateMsg) $('nnGateMsg').textContent = gateMsg;
+      return;
+    }
+    $('nnFeatureModeBadge').textContent = b.inDim === 11 ? '11-Feature 거시융합 적용됨' : '7-Feature 차트 단독';
+    $('nnPredRet').textContent = fmtPct(b.predRet5d);
+    $('nnPredRet').className = `text-sm font-bold mono ${b.predRet5d >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    $('nnDirAcc').textContent = b.dirAcc.toFixed(1) + '%';
+    $('nnRmseCmp').textContent = `${(b.bestRmse * 100).toFixed(2)}% vs ${(b.rwRmse * 100).toFixed(2)}%`;
+    $('nnSkill').textContent = `${fmtPct(b.skill)} (${b.inDim || 7}F)`;
+    $('nnSkill').className = `text-sm font-bold mono ${b.skill > 0 ? 'text-emerald-400' : 'text-amber-300'}`;
+    if (gateMsg) $('nnGateMsg').textContent = gateMsg;
+
+    const futureLabels = ['+2D', '+4D', '+6D', '+8D', '+10D'];
+    const futPrices = futureLabels.map((_, idx) => d.price * Math.exp((b.predRet5d / 100) * ((idx + 1) * 2 / 5)));
+    const labels = [...(b.valLabels || []), ...futureLabels];
+    renderChart('nnForecastChart', {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: '실제 주가 (30일 검증)', data: [...(b.valActualPrices || []), ...Array(5).fill(null)], borderColor: '#94a3b8', borderWidth: 1.8, pointRadius: 0 },
+          { label: '신경망 검증 예측', data: [...(b.valPredPrices || []), ...Array(5).fill(null)], borderColor: '#22d3ee', borderWidth: 1.8, borderDash: [3, 3], pointRadius: 0 },
+          { label: '향후 10일 외삽', data: [...Array(Math.max(0, (b.valLabels || []).length - 1)).fill(null), d.price, ...futPrices], borderColor: '#10b981', borderWidth: 2.5, pointRadius: 2 },
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: 'rgba(30,41,59,0.5)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } } }
+    });
+    renderChart('nnLossChart', {
+      type: 'line',
+      data: { labels: (b.losses || []).map((_, i) => i + 1), datasets: [{ data: b.losses || [], borderColor: '#f59e0b', borderWidth: 1.8, pointRadius: 0, fill: true, backgroundColor: 'rgba(245,158,11,0.12)' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#64748b', maxTicksLimit: 8 }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } } }
+    });
+  }
+
+  function toggleAutopilot() {
+    state.autopilotOn = !state.autopilotOn;
+    const dot = $('autopilotDot'), lbl = $('autopilotLabel'), btn = $('autopilotBtn');
+    if (state.autopilotOn) {
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+      lbl.textContent = '자율학습 가동 중';
+      btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/25 border border-emerald-500/60 text-emerald-300 transition flex items-center gap-1.5';
+      runAutopilotStep();
+      const sec = parseInt($('autoCycleSec').value, 10) || 15;
+      state.autopilotTimer = setInterval(runAutopilotStep, sec * 1000);
+      showToast(`자율 분석·학습 데몬 가동 (${sec}초 주기)`);
+    } else {
+      dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+      lbl.textContent = '자율학습 OFF';
+      btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 transition flex items-center gap-1.5';
+      if (state.autopilotTimer) clearInterval(state.autopilotTimer);
+      state.autopilotTimer = null;
+    }
+  }
+
+  async function runAutopilotStep() {
+    const candidates = state.watchlist.filter(w => w.autoLearn !== false);
+    if (!candidates.length) return;
+    candidates.sort((a, b) => {
+      const ba = state.brains[a.symbol], bb = state.brains[b.symbol];
+      if (!ba && bb) return -1; if (ba && !bb) return 1; if (!ba && !bb) return 0;
+      return (bb.bestRmse || 0) - (ba.bestRmse || 0);
+    });
+    const pick = candidates[0];
+    if (state.serverOnline) await syncStockFromServer(pick.symbol, true);
+    await trainNeuralNet(pick.symbol, 30, true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 3: T+1 Backtester + IS/OOS Auto Optimizer + Historical Crash Time Machine
+  // ---------------------------------------------------------------------------
+  function simulateStrategy(candles, strategy, p1, p2, feePct, slPct, tpPct, isKR, useTPlus1 = true) {
+    const n = candles.length, closes = candles.map(c => c.close);
+    const fee = feePct / 100, sellTax = isKR ? 0.0015 : 0;
+    const sma = (idx, win) => { let s = 0; for (let k = idx - win + 1; k <= idx; k++) s += closes[k]; return s / win; };
+    const rsi = (idx, win = 14) => {
+      let g = 0, l = 0;
+      for (let k = idx - win + 1; k <= idx; k++) { const d = closes[k] - closes[k - 1]; if (d > 0) g += d; else l -= d; }
+      return 100 - 100 / (1 + g / (l + 1e-9));
+    };
+    const start = Math.max(p2 + 2, 60);
+    if (start >= n - 2) return { ret: 0, bhRet: 0, mdd: 0, winRate: 0, count: 0, equity: [], bhCurve: [], labels: [], trades: [] };
+    let cash = 100, shares = 0, entryPrice = 0, entryDate = '', peak = 100, mdd = 0, wins = 0;
+    const equity = [], labels = [], trades = [];
+
+    for (let i = start; i < n - 1; i++) {
+      const c = candles[i], nextBar = candles[i + 1];
+      let sig = 0;
+      if (strategy === 'sma') sig = sma(i, p1) > sma(i, p2) ? 1 : -1;
+      else if (strategy === 'rsi') { const r = rsi(i, 14); if (r < Math.min(45, p1 + 18)) sig = 1; else if (r > Math.max(55, 100 - p1 - 15)) sig = -1; }
+      else if (strategy === 'bb') { const m = sma(i, p1); let v = 0; for (let k = i - p1 + 1; k <= i; k++) v += (closes[k] - m) ** 2; const sd = Math.sqrt(v / p1); if (c.close < m - 1.8 * sd) sig = 1; else if (c.close > m + 1.8 * sd) sig = -1; }
+      else if (strategy === 'macd') sig = (sma(i, Math.min(12, p1)) - sma(i, Math.min(26, p2))) > 0 ? 1 : -1;
+      else { const fast = sma(i, p1), slow = sma(i, p2), r = rsi(i, 14); if (fast > slow && r < 72) sig = 1; else if (fast < slow || r > 78) sig = -1; }
+
+      const execBar = useTPlus1 ? nextBar : c, execPrice = useTPlus1 ? nextBar.open : c.close;
+      if (shares > 0) {
+        const stopPx = slPct > 0 ? entryPrice * (1 - slPct / 100) : 0;
+        const tpPx = tpPct > 0 ? entryPrice * (1 + tpPct / 100) : Infinity;
+        let exitPx = null, reason = '';
+        if (slPct > 0 && execBar.open <= stopPx) { exitPx = execBar.open; reason = '갭하락 손절'; }
+        else if (slPct > 0 && execBar.low <= stopPx) { exitPx = stopPx; reason = '손절(SL)'; }
+        else if (tpPct > 0 && execBar.high >= tpPx) { exitPx = Math.max(execBar.open, tpPx); reason = '익절(TP)'; }
+        else if (sig === -1) { exitPx = execPrice; reason = '매도 시그널'; }
+        if (exitPx !== null) {
+          cash = shares * exitPx * (1 - fee - sellTax);
+          const netRet = ((exitPx * (1 - fee - sellTax)) / (entryPrice * (1 + fee)) - 1) * 100;
+          if (netRet > 0) wins++;
+          trades.push({ entryDate, exitDate: execBar.date, entryPrice, exitPrice: exitPx, reason, netRet });
+          shares = 0; entryPrice = 0;
+        }
+      } else if (sig === 1) {
+        shares = (cash * (1 - fee)) / execPrice; cash = 0; entryPrice = execPrice; entryDate = execBar.date;
+      }
+      const nav = shares > 0 ? shares * c.close : cash;
+      if (nav > peak) peak = nav;
+      const dd = (nav / peak - 1) * 100;
+      if (dd < mdd) mdd = dd;
+      equity.push(+nav.toFixed(2)); labels.push(c.date.slice(2));
+    }
+    const finalNav = equity.length ? equity[equity.length - 1] : 100;
+    const bhBase = candles[start].open || candles[start].close;
+    const bhCurve = candles.slice(start, n - 1).map(k => +((k.close / bhBase) * 100).toFixed(2));
+    return { ret: +(finalNav - 100).toFixed(2), bhRet: +(bhCurve.length ? bhCurve[bhCurve.length - 1] - 100 : 0).toFixed(2), mdd: +mdd.toFixed(2), winRate: trades.length ? +((wins / trades.length) * 100).toFixed(1) : 0, count: trades.length, equity, bhCurve, labels, trades };
+  }
+
+  function runBacktest() {
+    const d = ensureStockData(state.activeSymbol);
+    if (d.candles.length < 90) return;
+    const strat = $('btStrategy').value;
+    const p1 = Math.max(3, parseInt($('btParam1').value, 10) || 15);
+    const p2 = Math.max(p1 + 3, parseInt($('btParam2').value, 10) || 45);
+    const fee = parseFloat($('btFee').value) || 0.15, sl = parseFloat($('btSL').value) || 0, tp = parseFloat($('btTP').value) || 0;
+    const isKR = d.currency === 'KRW';
+
+    const resT1 = simulateStrategy(d.candles, strat, p1, p2, fee, sl, tp, isKR, true);
+    const resSame = simulateStrategy(d.candles, strat, p1, p2, fee, sl, tp, isKR, false);
+    const bias = +(resSame.ret - resT1.ret).toFixed(2);
+    state.lastBacktestSummary = `전략:${strat}(P1=${p1},P2=${p2}) | T+1수익률:${fmtPct(resT1.ret)} | B&H:${fmtPct(resT1.bhRet)} | MDD:${resT1.mdd}% | 승률:${resT1.winRate}%(${resT1.count}회) | 룩어헤드착시:${bias}%p`;
+
+    $('btRet').textContent = fmtPct(resT1.ret);
+    $('btRet').className = `text-lg font-bold mono ${resT1.ret >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    $('btBhRet').textContent = fmtPct(resT1.bhRet);
+    $('btMdd').textContent = resT1.mdd.toFixed(1) + '%';
+    $('btWin').textContent = `${resT1.winRate}% (${resT1.count}회)`;
+    $('btBias').textContent = `${bias >= 0 ? '+' : ''}${bias}%p`;
+
+    renderChart('btEquityChart', {
+      type: 'line',
+      data: { labels: resT1.labels, datasets: [{ label: 'T+1 익일 시가 전략', data: resT1.equity, borderColor: '#22d3ee', borderWidth: 2, pointRadius: 0 }, { label: '단순 보유 (B&H)', data: resT1.bhCurve, borderColor: '#64748b', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#64748b', maxTicksLimit: 8 }, grid: { color: 'rgba(30,41,59,0.5)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } } }
+    });
+
+    const allStrats = [['entity', '엔티티 하이브리드'], ['sma', '골든/데드 크로스'], ['rsi', 'RSI 역추세'], ['bb', '볼린저 반등'], ['macd', 'MACD 모멘텀']]
+      .map(([key, label]) => ({ key, label, ...simulateStrategy(d.candles, key, p1, p2, fee, sl, tp, isKR, true) }))
+      .sort((a, b) => b.ret - a.ret);
+
+    $('btLeaderboard').innerHTML = allStrats.map((s, idx) => `
+      <div class="flex items-center justify-between bg-slate-900/80 border ${s.key === strat ? 'border-cyan-500/60' : 'border-slate-800'} rounded-xl px-3 py-2 cursor-pointer hover:border-cyan-400 transition" data-pickstrat="${s.key}">
+        <div><span class="mono text-slate-400 mr-1.5">#${idx + 1}</span><span class="font-semibold text-white">${s.label}</span></div>
+        <div class="text-right mono"><div class="${s.ret >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${fmtPct(s.ret)}</div><div class="text-[10px] text-slate-400">MDD ${s.mdd}%</div></div>
+      </div>`).join('');
+
+    $('btTradeBody').innerHTML = resT1.trades.slice(-15).reverse().map(t => `
+      <tr><td class="py-1.5 px-2 text-slate-300">${t.entryDate}</td><td class="py-1.5 px-2 text-slate-300">${t.exitDate}</td><td class="py-1.5 px-2">${fmtPrice(t.entryPrice, d.currency)}</td><td class="py-1.5 px-2">${fmtPrice(t.exitPrice, d.currency)}</td><td class="py-1.5 px-2 text-slate-400">${t.reason}</td><td class="py-1.5 px-2 text-right font-bold ${t.netRet >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtPct(t.netRet)}</td></tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-500">체결된 매매 내역이 없습니다.</td></tr>';
+  }
+
+  function runAutoOptimize() {
+    const d = ensureStockData(state.activeSymbol);
+    if (d.candles.length < 180) { showToast('최적화에는 최소 180거래일 데이터가 필요합니다.'); return; }
+    const strat = $('btStrategy').value;
+    const fee = parseFloat($('btFee').value) || 0.15, sl = parseFloat($('btSL').value) || 0, tp = parseFloat($('btTP').value) || 0;
+    const isKR = d.currency === 'KRW';
+    const split = Math.floor(d.candles.length * 0.70);
+    const isCandles = d.candles.slice(0, split);
+    const oosCandles = d.candles.slice(Math.max(0, split - 65)); // keep warm-up window for OOS indicators
+
+    const p1Grid = [5, 10, 15, 20, 25], p2Grid = [30, 45, 60, 80, 100];
+    let best = null;
+    for (const p1 of p1Grid) {
+      for (const p2 of p2Grid) {
+        if (p2 <= p1 + 8) continue;
+        const rIS = simulateStrategy(isCandles, strat, p1, p2, fee, sl, tp, isKR, true);
+        const score = rIS.ret - Math.abs(rIS.mdd) * 0.45;
+        if (!best || score > best.score) best = { p1, p2, score, rIS };
+      }
+    }
+    const rOOS = simulateStrategy(oosCandles, strat, best.p1, best.p2, fee, sl, tp, isKR, true);
+    const overfitFlag = (best.rIS.ret > 10 && rOOS.ret < 0) || (best.rIS.ret - rOOS.ret > 35);
+    $('btParam1').value = best.p1;
+    $('btParam2').value = best.p2;
+    runBacktest();
+
+    const verdictTxt = overfitFlag ? '⚠ 과적합 경계 (IS 대비 OOS 성과 급락)' : '✅ 견고함 통과 (미학습 30% 구간에서도 방어력 유지)';
+    state.lastBacktestSummary += ` | 최적화(P1=${best.p1},P2=${best.p2}) IS:${fmtPct(best.rIS.ret)} vs OOS:${fmtPct(rOOS.ret)} (${verdictTxt})`;
+    $('btOptResultBox').classList.remove('hidden');
+    $('btOptResultBox').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div><span class="font-bold text-amber-300">⚡ IS(70%) / OOS(30%) 자동 최적화 완료:</span> 최적 파라미터 <span class="mono text-cyan-300">P1=${best.p1}, P2=${best.p2}</span> 적용됨</div>
+        <span class="font-bold ${overfitFlag ? 'text-rose-400' : 'text-emerald-400'}">${verdictTxt}</span>
+      </div>
+      <div class="mono text-[11px] text-slate-300 mt-1">In-Sample(앞 70%): 수익률 ${fmtPct(best.rIS.ret)} (MDD ${best.rIS.mdd}%) &nbsp;|&nbsp; Out-of-Sample(뒤 30% 미학습): 수익률 ${fmtPct(rOOS.ret)} (MDD ${rOOS.mdd}%, B&amp;H ${fmtPct(rOOS.bhRet)})</div>`;
+  }
+
+  // Historical Crash Time Machine
+  const CRASH_PROFILES = {
+    '2008': { name: '2008 글로벌 금융위기 (리먼 브라더스)', months: 18, path: [0, -6, -12, -8, -18, -32, -44, -49, -54, -47, -38, -34, -27, -21, -18, -14, -10, -5] },
+    '2020': { name: '2020 코로나19 팬데믹 쇼크', months: 12, path: [0, -14, -34, -21, -11, -5, 2, 9, 14, 18, 25, 31] },
+    '2022': { name: '2022 고금리·인플레이션 급락장', months: 16, path: [0, -7, -11, -16, -21, -24, -17, -25, -27, -22, -19, -15, -12, -9, -4, 1] },
+    '2000': { name: '2000 닷컴버블 붕괴 (장기 침체)', months: 24, path: [0, -9, -16, -12, -23, -31, -38, -42, -47, -51, -46, -54, -58, -62, -59, -55, -52, -49, -45, -42, -39, -36, -33, -29] },
+  };
+
+  function runCrashSimulation(key) {
+    state.activeCrash = key;
+    const d = ensureStockData(state.activeSymbol);
+    const prof = CRASH_PROFILES[key] || CRASH_PROFILES['2008'];
+    const rawBeta = (d.fundamentals && d.fundamentals.beta) ? d.fundamentals.beta : (d.indicators.annVol / 0.22);
+    const beta = Math.max(0.55, Math.min(2.1, rawBeta));
+
+    const bhNav = [], dcaNav = [], shieldNav = [];
+    const bhDd = [], dcaDd = [], shieldDd = [];
+    const labels = prof.path.map((_, i) => `M+${i}`);
+    let bhPeak = 100, dcaPeak = 100, shPeak = 100;
+    let bhMdd = 0, dcaMdd = 0, shMdd = 0;
+    let dcaShares = 0, dcaInvested = 0, shCash = 100, shEquity = 100;
+
+    for (let i = 0; i < prof.path.length; i++) {
+      const mktFactor = Math.max(0.12, 1 + (prof.path[i] / 100) * beta);
+      const prevMkt = i > 0 ? Math.max(0.12, 1 + (prof.path[i - 1] / 100) * beta) : 1;
+      const stepRet = mktFactor / prevMkt - 1;
+
+      // 1. Buy & Hold
+      const bVal = 100 * mktFactor;
+      bhNav.push(+bVal.toFixed(1));
+      bhPeak = Math.max(bhPeak, bVal);
+      const bD = (bVal / bhPeak - 1) * 100; bhDd.push(+bD.toFixed(1)); bhMdd = Math.min(bhMdd, bD);
+
+      // 2. Monthly DCA (Normalized to 100)
+      const contrib = 100 / prof.path.length;
+      dcaShares += contrib / mktFactor; dcaInvested += contrib;
+      const dVal = (dcaShares * mktFactor / dcaInvested) * 100;
+      dcaNav.push(+dVal.toFixed(1));
+      dcaPeak = Math.max(dcaPeak, dVal);
+      const dD = (dVal / dcaPeak - 1) * 100; dcaDd.push(+dD.toFixed(1)); dcaMdd = Math.min(dcaMdd, dD);
+
+      // 3. Entity Volatility Shield (reduces exposure to 35% when drawdown > 10% and re-enters on 2-month stabilization)
+      const prevStep = i >= 2 ? (prof.path[i - 1] - prof.path[i - 2]) : 0;
+      const exposure = (bD < -10 && prevStep < 0) ? 0.30 : (bD < -20 ? 0.45 : 0.90);
+      shEquity = shEquity * (1 + stepRet * exposure + (1 - exposure) * 0.0025);
+      shieldNav.push(+shEquity.toFixed(1));
+      shPeak = Math.max(shPeak, shEquity);
+      const sD = (shEquity / shPeak - 1) * 100; shieldDd.push(+sD.toFixed(1)); shMdd = Math.min(shMdd, sD);
+    }
+
+    $('crashKpiGrid').innerHTML = [
+      ['단순 보유 (Buy & Hold)', bhNav[bhNav.length - 1] - 100, bhMdd, 'border-rose-500/40 text-rose-300'],
+      ['정액 분할매수 (DCA)', dcaNav[dcaNav.length - 1] - 100, dcaMdd, 'border-amber-500/40 text-amber-300'],
+      ['엔티티 변동성 방어 (Shield)', shieldNav[shieldNav.length - 1] - 100, shMdd, 'border-emerald-500/50 text-emerald-300'],
+    ].map(([title, ret, mdd, cls]) => `
+      <div class="bg-slate-900/80 border ${cls} rounded-xl p-3">
+        <div class="font-bold text-white">${title}</div>
+        <div class="mono mt-1 flex justify-between"><span>최종 수익률: <b>${fmtPct(ret)}</b></span><span>최대낙폭: <b>${mdd.toFixed(1)}%</b></span></div>
+        <div class="text-[10px] text-slate-400 mt-1">적용 종목 베타(β): ${beta.toFixed(2)} · ${prof.name}</div>
+      </div>`).join('');
+
+    renderChart('crashNavChart', {
+      type: 'line',
+      data: { labels, datasets: [
+        { label: '단순 보유', data: bhNav, borderColor: '#f43f5e', borderWidth: 2, pointRadius: 0 },
+        { label: '분할매수 (DCA)', data: dcaNav, borderColor: '#f59e0b', borderWidth: 2, pointRadius: 0 },
+        { label: '엔티티 방어 전략', data: shieldNav, borderColor: '#10b981', borderWidth: 2.5, pointRadius: 0 },
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(30,41,59,0.5)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } } }
+    });
+    renderChart('crashDdChart', {
+      type: 'line',
+      data: { labels, datasets: [
+        { label: '단순 보유 MDD', data: bhDd, borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.12)', fill: true, borderWidth: 1.8, pointRadius: 0 },
+        { label: '엔티티 방어 MDD', data: shieldDd, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, borderWidth: 2, pointRadius: 0 },
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(30,41,59,0.5)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(30,41,59,0.5)' } } } }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 4: Portfolio Correlation
+  // ---------------------------------------------------------------------------
+  async function calculateCorrelation() {
+    const syms = state.watchlist.map(w => w.symbol).slice(0, 12);
+    if (syms.length < 2) { showToast('상관관계 계산에는 최소 2개 종목이 필요합니다.'); return; }
+    $('corrMatrixBox').innerHTML = '<div class="py-6 text-center text-cyan-300 mono">병렬 스레드풀 상관관계 연산 중...</div>';
+    let matrix = null, labels = syms, sampleDays = 0;
+    if (state.serverOnline) {
+      try {
+        const res = await fetch('/api/portfolio/returns', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ symbols: syms }) });
+        if (res.ok) { const j = await res.json(); labels = j.symbols; matrix = j.matrix; sampleDays = j.sampleDays; }
+      } catch (e) {}
+    }
+    if (!matrix) {
+      const retsMap = syms.map(s => { const c = ensureStockData(s).candles.slice(-252).map(x => x.close); const r = []; for (let i = 1; i < c.length; i++) r.push((c[i] - c[i - 1]) / (c[i - 1] || 1)); return r; });
+      const minLen = Math.min(...retsMap.map(r => r.length)); sampleDays = minLen;
+      matrix = syms.map((_, i) => syms.map((__, j) => {
+        if (i === j) return 1;
+        const a = retsMap[i].slice(-minLen), b = retsMap[j].slice(-minLen);
+        const ma = a.reduce((x, y) => x + y, 0) / minLen, mb = b.reduce((x, y) => x + y, 0) / minLen;
+        let num = 0, da = 0, db = 0;
+        for (let k = 0; k < minLen; k++) { const xa = a[k] - ma, xb = b[k] - mb; num += xa * xb; da += xa * xa; db += xb * xb; }
+        return +(num / (Math.sqrt(da * db) + 1e-9)).toFixed(3);
+      }));
+    }
+    const N = labels.length; let sumOff = 0, cntOff = 0, highPairs = [];
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { sumOff += matrix[i][j]; cntOff++; if (matrix[i][j] >= 0.7) highPairs.push(`${labels[i]}↔${labels[j]}(${matrix[i][j].toFixed(2)})`); }
+    const avgCorr = cntOff ? sumOff / cntOff : 0;
+    const enb = N / (1 + Math.max(0, (N - 1) * avgCorr));
+    $('corrEnb').textContent = `${enb.toFixed(2)} / ${N}종목`;
+    $('corrWarn').textContent = highPairs.length ? `⚠ 고동조화 경고: ${highPairs.slice(0, 3).join(', ')}` : `✓ 양호한 분산 상태 (평균 ${avgCorr.toFixed(2)}, ${sampleDays}일)`;
+
+    const nameOf = (s) => (state.watchlist.find(w => w.symbol === s) || { name: s }).name;
+    let html = `<table class="w-full text-center text-[11px] mono border-collapse"><thead><tr><th class="p-2 text-left text-slate-400">종목</th>${labels.map(s => `<th class="p-2 text-slate-300">${escapeHTML(nameOf(s).slice(0, 6))}</th>`).join('')}</tr></thead><tbody>`;
+    for (let i = 0; i < N; i++) {
+      html += `<tr><td class="p-2 text-left font-semibold text-slate-200 border-t border-slate-800">${escapeHTML(nameOf(labels[i]))}</td>`;
+      for (let j = 0; j < N; j++) {
+        const v = matrix[i][j];
+        const bg = i === j ? 'bg-slate-800 text-slate-400' : v >= 0.7 ? 'bg-rose-600/45 text-rose-100 font-bold' : v >= 0.4 ? 'bg-amber-600/30 text-amber-200' : v <= 0.1 ? 'bg-emerald-600/35 text-emerald-200 font-bold' : 'bg-slate-900 text-slate-300';
+        html += `<td class="p-2 border border-slate-900 ${bg}">${v.toFixed(2)}</td>`;
+      }
+      html += '</tr>';
+    }
+    $('corrMatrixBox').innerHTML = html + '</tbody></table>';
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 5: Ledger & Cloud Sync
+  // ---------------------------------------------------------------------------
+  function recordPrediction(source, direction, expectedPct) {
+    const d = ensureStockData(state.activeSymbol);
+    state.ledger.unshift({ id: Date.now(), time: new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), symbol: d.symbol, name: d.name, curr: d.currency, source, direction, expectedPct: +expectedPct.toFixed(2), basePrice: d.price, gradedPrice: null, actualPct: null, hit: null });
+    saveState(); renderLedger(); showToast(`'${d.name}' ${direction} 예측 기록 완료`);
+  }
+
+  function gradeLedger() {
+    let graded = 0;
+    for (const item of state.ledger) {
+      const d = state.stockData[item.symbol]; if (!d) continue;
+      item.gradedPrice = d.price;
+      item.actualPct = +(((d.price - item.basePrice) / (item.basePrice || 1)) * 100).toFixed(2);
+      item.hit = (item.direction === '강세' && item.actualPct >= 0) || (item.direction === '약세' && item.actualPct <= 0);
+      graded++;
+    }
+    saveState(); renderLedger(); showToast(`${graded}건의 예측을 현재 시세로 채점했습니다.`);
+  }
+
+  function renderLedger() {
+    $('ledTotal').textContent = state.ledger.length;
+    const graded = state.ledger.filter(x => x.hit !== null);
+    if (graded.length) {
+      const hits = graded.filter(x => x.hit).length;
+      $('ledHitRate').textContent = `${((hits / graded.length) * 100).toFixed(1)}% (${hits}/${graded.length})`;
+      $('ledAvgRet').textContent = fmtPct(graded.reduce((a, b) => a + b.actualPct, 0) / graded.length);
+    } else { $('ledHitRate').textContent = '-'; $('ledAvgRet').textContent = '-'; }
+    $('ledgerBody').innerHTML = state.ledger.map(x => `
+      <tr>
+        <td class="py-2 px-2 text-slate-400">${escapeHTML(x.time)}</td><td class="py-2 px-2 text-white font-semibold">${escapeHTML(x.name)}</td>
+        <td class="py-2 px-2 text-slate-400">${escapeHTML(x.source)}</td>
+        <td class="py-2 px-2 ${x.direction === '강세' ? 'text-emerald-400' : 'text-rose-400'} font-bold">${x.direction} (${fmtPct(x.expectedPct)})</td>
+        <td class="py-2 px-2">${fmtPrice(x.basePrice, x.curr)}</td><td class="py-2 px-2">${x.gradedPrice !== null ? fmtPrice(x.gradedPrice, x.curr) : '-'}</td>
+        <td class="py-2 px-2">${x.hit === null ? '<span class="text-slate-500">미채점</span>' : x.hit ? `<span class="text-emerald-400 font-bold">적중 (${fmtPct(x.actualPct)})</span>` : `<span class="text-rose-400 font-bold">빗나감 (${fmtPct(x.actualPct)})</span>`}</td>
+        <td class="py-2 px-2 text-right"><button data-del-led="${x.id}" class="text-slate-500 hover:text-rose-400">✕</button></td>
+      </tr>`).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-500">기록된 예측이 없습니다.</td></tr>';
+  }
+
+  // ---------------------------------------------------------------------------
+  // TAB 6: Table Parser & 7-Point Security Audit
+  // ---------------------------------------------------------------------------
+  function parsePastedTable(text) {
+    const rows = [], dateRe = /(\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2})/;
+    for (const line of text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
+      const dm = line.match(dateRe); if (!dm) continue;
+      const dateStr = dm[1].replace(/[./]/g, '-').split('-').map((p, idx) => idx > 0 ? p.padStart(2, '0') : p).join('-');
+      const rest = line.slice(line.indexOf(dm[1]) + dm[1].length).replace(/상승|하락|보합|▲|▼|−/g, ' ').replace(/,/g, '');
+      const nums = (rest.match(/-?\d+(?:\.\d+)?/g) || []).map(Number).filter(n => Number.isFinite(n) && n > 0);
+      if (!nums.length) continue;
+      let open, high, low, close, volume = 1000000;
+      if (nums.length >= 6) { close = nums[0]; open = nums[2]; high = nums[3]; low = nums[4]; volume = nums[5]; }
+      else if (nums.length >= 4) { open = nums[0]; high = nums[1]; low = nums[2]; close = nums[3]; volume = nums[4] || 1000000; }
+      else { close = open = high = low = nums[0]; }
+      rows.push({ date: dateStr, open, high: Math.max(open, high, close), low: Math.min(open, low, close), close, volume });
+    }
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    const dedup = [];
+    for (const r of rows) if (!dedup.length || dedup[dedup.length - 1].date !== r.date) dedup.push(r);
+    return dedup;
+  }
+
+  function renderSecurityAudit() {
+    const items = [
+      { ok: state.serverOnline, title: '비동기 스레드풀 백엔드 (/api/stock · /api/macro)', desc: state.serverOnline ? 'yfinance·RSS 블로킹 제거 완료 (asyncio.to_thread 병렬 처리)' : '오프라인 자율 모드 작동 중' },
+      { ok: Object.keys(state.macro.series || {}).length > 0, title: '실시간 재무·뉴스·거시 4대 지표 융합', desc: Object.keys(state.macro.series || {}).length ? 'KOSPI·S&P500·USD/KRW·US10Y + 재무/뉴스 자동 공급 중' : '서버 연결 시 자동 활성화' },
+      { ok: state.telegramConfigured, title: '24시간 텔레그램 감시 봇 (TELEGRAM_BOT_TOKEN)', desc: state.telegramConfigured ? `활성화됨 (등록 감시 ${state.serverAlerts.length}건)` : '미설정 — Render Environment에 토큰/Chat ID 추가 시 활성화' },
+      { ok: state.geminiConfigured, title: '서버 측 Gemini AI 프록시 (Zero Client Key)', desc: state.geminiConfigured ? '서버 GEMINI_API_KEY 격리 보호 가동 중' : '미설정 — 로컬 퀀트 엔진 폴백 중' },
+      { ok: state.pinRequired, title: '웹사이트 접속 PIN 잠금 (ACCESS_PIN)', desc: state.pinRequired ? 'Stateless HMAC 인증 활성화됨' : '미설정 — Render Environment에 ACCESS_PIN 추가 권장' },
+      { ok: true, title: 'XSS 이스케이프 & 실계좌 물리 격리', desc: '모든 입력/뉴스/AI 문자열 이스케이프 · PAPER/ANALYTICS 전용' },
+    ];
+    $('securityAuditList').innerHTML = items.map(it => `
+      <div class="flex items-start gap-2.5 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5">
+        <span class="mt-0.5 ${it.ok ? 'text-emerald-400' : 'text-amber-400'}">${it.ok ? '✔' : '●'}</span>
+        <div><div class="font-semibold text-white">${it.title}</div><div class="text-[11px] text-slate-400">${it.desc}</div></div>
+      </div>`).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Modals: Add Stock & Manage Watchlist
+  // ---------------------------------------------------------------------------
+  function renderCatalog() {
+    const q = $('catalogSearch').value.trim().toLowerCase(), cat = $('catalogFilter').value;
+    const filtered = CATALOG.filter(c => (cat === 'ALL' || c.cat === cat) && (!q || c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q)));
+    $('catalogGrid').innerHTML = filtered.map(c => {
+      const exists = state.watchlist.some(w => w.symbol === c.symbol);
+      return `<div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2"><div><div class="text-xs font-bold text-white">${escapeHTML(c.name)}</div><div class="text-[10px] mono text-slate-400">${escapeHTML(c.symbol)} · ${c.curr}</div></div><button data-cat-toggle="${escapeHTML(c.symbol)}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${exists ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/40'}">${exists ? '✓ 추가됨' : '+ 추가'}</button></div>`;
+    }).join('') || '<div class="col-span-2 text-center text-xs text-slate-500 py-4">검색 결과가 없습니다.</div>';
+  }
+
+  function renderManageList() {
+    $('manageList').innerHTML = state.watchlist.map(w => {
+      const b = state.brains[w.symbol];
+      return `<div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"><label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" class="manage-chk accent-rose-500" value="${escapeHTML(w.symbol)}" /><div><div class="font-semibold text-white">${escapeHTML(w.name)} <span class="mono text-[10px] text-cyan-400">${escapeHTML(w.symbol)}</span></div><div class="text-[10px] text-slate-400 mono">신경망 Gen #${b ? b.gen : 0} (${b ? (b.inDim || 7) + 'F' : '-'})</div></div></label><label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer"><input type="checkbox" class="manage-auto accent-emerald-500" data-sym="${escapeHTML(w.symbol)}" ${w.autoLearn !== false ? 'checked' : ''} /><span>자율학습</span></label></div>`;
+    }).join('');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Wiring
+  // ---------------------------------------------------------------------------
+  $('tabNav').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn'); if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    btn.classList.add('active'); state.activeTab = btn.dataset.tab;
+    $(state.activeTab).classList.remove('hidden');
+    refreshActiveView();
+    if (state.activeTab === 'tab4') calculateCorrelation();
+    if (state.activeTab === 'tab6') fetchServerAlerts();
+  });
+
+  document.querySelectorAll('.subtab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.btSubView = btn.dataset.btview;
+      $('btSubStrategy').classList.toggle('hidden', state.btSubView !== 'strategy');
+      $('btSubCrash').classList.toggle('hidden', state.btSubView !== 'crash');
+      if (state.btSubView === 'strategy') runBacktest(); else runCrashSimulation(state.activeCrash);
+    });
+  });
+
+  $('crashPresetBar').addEventListener('click', (e) => {
+    const b = e.target.closest('.crash-btn'); if (!b) return;
+    document.querySelectorAll('.crash-btn').forEach(x => { x.className = 'crash-btn px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-700 text-slate-300'; });
+    b.className = 'crash-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/25 border border-rose-500/60 text-rose-200';
+    runCrashSimulation(b.dataset.crash);
+  });
+
+  $('stressChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.stress-chip'); if (!btn) return;
+    const key = btn.dataset.stress;
+    if (state.stressTags.has(key)) { state.stressTags.delete(key); btn.classList.remove('border-cyan-400', 'bg-cyan-500/20', 'text-cyan-200'); }
+    else { state.stressTags.add(key); btn.classList.add('border-cyan-400', 'bg-cyan-500/20', 'text-cyan-200'); }
+    renderCoreChart(ensureStockData(state.activeSymbol));
+  });
+
+  $('syncLiveBtn').addEventListener('click', async () => { await fetchMacroFromServer(); await syncStockFromServer(state.activeSymbol); });
+  $('autopilotBtn').addEventListener('click', toggleAutopilot);
+  $('pollIntervalSelect').addEventListener('change', () => {
+    if (state.pollTimer) clearInterval(state.pollTimer);
+    const sec = parseInt($('pollIntervalSelect').value, 10) || 0;
+    if (sec > 0) { state.pollTimer = setInterval(() => syncStockFromServer(state.activeSymbol, true), sec * 1000); showToast(`${sec}초 주기 자동 갱신 활성화`); }
+  });
+
+  $('ttsQuickBtn').addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) { showToast('이 브라우저는 음성 브리핑을 지원하지 않습니다.'); return; }
+    const d = ensureStockData(state.activeSymbol);
+    const text = state.lastBriefingText || `엔티티 보고. ${d.name}, 현재가 ${Math.round(d.price)} ${d.currency === 'KRW' ? '원' : '달러'}, 전일 대비 ${d.changePct} 퍼센트, 알에스아이 ${d.indicators.rsi14} 입니다.`;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  });
+
+  $('qPriceBtn').addEventListener('click', () => { document.querySelector('[data-tab="tab6"]').click(); $('calPriceInput').focus(); });
+  $('senTarget').addEventListener('change', () => checkSentinel(ensureStockData(state.activeSymbol)));
+  $('senStop').addEventListener('change', () => checkSentinel(ensureStockData(state.activeSymbol)));
+
+  $('registerTgAlertBtn').addEventListener('click', async () => {
+    if (!state.serverOnline) { showToast('서버 연결 시 24H 텔레그램 감시 규칙을 등록할 수 있습니다.'); return; }
+    const d = ensureStockData(state.activeSymbol);
+    try {
+      const res = await fetch('/api/alerts', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ symbol: d.symbol, name: d.name, currency: d.currency, targetPrice: parseFloat($('senTarget').value) || null, stopPrice: parseFloat($('senStop').value) || null, rsiHigh: 75, rsiLow: 25 })
+      });
+      if (res.ok) { const j = await res.json(); state.serverAlerts = j.alerts || []; renderServerAlerts(); showToast(`'${d.name}' 24H 서버 감시 규칙이 등록되었습니다!`); }
+    } catch (e) { showToast('감시 등록 실패'); }
+  });
+
+  $('serverAlertList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-del-alert]'); if (!b) return;
+    const res = await fetch(`/api/alerts/${encodeURIComponent(b.dataset.delAlert)}`, { method: 'DELETE', headers: authHeaders() });
+    if (res.ok) { const j = await res.json(); state.serverAlerts = j.alerts || []; renderServerAlerts(); showToast('감시 규칙이 삭제되었습니다.'); }
+  });
+
+  $('tgTestBtn').addEventListener('click', async () => {
+    if (!state.serverOnline) { showToast('서버 연결이 필요합니다.'); return; }
+    const res = await fetch('/api/alerts/test', { method: 'POST', headers: authHeaders() });
+    const j = await res.json();
+    showToast(j.sent ? '✅ 텔레그램 테스트 메시지 발송 성공!' : `⚠ ${j.reason || '발송 실패'}`);
+  });
+
+  $('tgCheckNowBtn').addEventListener('click', async () => {
+    if (!state.serverOnline) { showToast('서버 연결이 필요합니다.'); return; }
+    const res = await fetch('/api/alerts/check', { method: 'POST', headers: authHeaders() });
+    const j = await res.json();
+    await fetchServerAlerts();
+    showToast(`감시 점검 완료: ${j.checked}개 종목 중 ${j.triggered}건 경보 발송`);
+  });
+
+  $('copyCronBtn').addEventListener('click', () => {
+    navigator.clipboard?.writeText($('cronUrlText').textContent);
+    showToast('크론 펄스 주소가 복사되었습니다.');
+  });
+
+  $('runBriefingBtn').addEventListener('click', () => runAIAnalysis('briefing'));
+  $('runDebateBtn').addEventListener('click', () => runAIAnalysis('debate'));
+  $('runBlindspotBtn').addEventListener('click', () => runAIAnalysis('blindspot'));
+  $('saveCorePredBtn').addEventListener('click', () => {
+    const d = ensureStockData(state.activeSymbol);
+    recordPrediction('코어 시나리오', d.price >= d.indicators.ma20 ? '강세' : '약세', (d.indicators.annDrift / 12) * 100);
+  });
+
+  $('trainNowBtn').addEventListener('click', () => trainNeuralNet(state.activeSymbol, parseInt($('nnEpochs').value, 10) || 50, false));
+  $('saveNnPredBtn').addEventListener('click', () => {
+    const b = state.brains[state.activeSymbol]; if (!b) { showToast('먼저 신경망 학습을 실행해 주세요.'); return; }
+    recordPrediction(`신경망 ${b.inDim||7}F G#${b.gen}`, b.predRet5d >= 0 ? '강세' : '약세', b.predRet5d);
+  });
+
+  $('runBacktestBtn').addEventListener('click', runBacktest);
+  $('runOptimizeBtn').addEventListener('click', runAutoOptimize);
+  $('runBtAuditBtn').addEventListener('click', async () => {
+    $('btAuditResultBox').classList.remove('hidden');
+    $('btAuditResultBox').textContent = 'AI 전략 과적합 감사 분석 중...';
+    const res = await runAIAnalysis('backtest_audit', state.lastBacktestSummary);
+    const a = res.data;
+    $('btAuditResultBox').innerHTML = `<div class="font-bold text-emerald-300 mb-1">🤖 전략 과적합 감사 등급: ${escapeHTML(a.grade)} (과적합 위험: ${escapeHTML(a.overfitRisk)}) · ${res.usedGemini ? 'Gemini AI' : '로컬 퀀트'}</div><p class="text-slate-200">${escapeHTML(a.summary)}</p><ul class="list-disc pl-4 mt-1 text-slate-400">${(a.actions || []).map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+  });
+  $('btLeaderboard').addEventListener('click', (e) => { const row = e.target.closest('[data-pickstrat]'); if (row) { $('btStrategy').value = row.dataset.pickstrat; runBacktest(); } });
+
+  $('calcCorrBtn').addEventListener('click', calculateCorrelation);
+  $('quickAddTltBtn').addEventListener('click', () => { if (addStockItem('TLT', '미국 20년 국채', 'USD')) showToast('TLT(미국채) 헷지 종목 추가됨'); calculateCorrelation(); });
+  $('quickAddGldBtn').addEventListener('click', () => { if (addStockItem('GLD', '금 현물 ETF', 'USD')) showToast('GLD(금) 헷지 종목 추가됨'); calculateCorrelation(); });
+
+  $('gradeLedgerBtn').addEventListener('click', gradeLedger);
+  $('ledgerBody').addEventListener('click', (e) => { const b = e.target.closest('[data-del-led]'); if (b) { state.ledger = state.ledger.filter(x => x.id !== Number(b.dataset.delLed)); saveState(); renderLedger(); } });
+
+  $('cloudPushBtn').addEventListener('click', async () => {
+    if (!state.serverOnline) { showToast('서버 연결 시 클라우드 동기화를 사용할 수 있습니다.'); return; }
+    const res = await fetch('/api/sync/state', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ state: buildSerializableState() }) });
+    if (res.ok) { const j = await res.json(); showToast(`☁ 서버 동기화 저장 완료 (${j.updatedAt})`); } else showToast('서버 저장 실패');
+  });
+
+  $('cloudPullBtn').addEventListener('click', async () => {
+    if (!state.serverOnline) { showToast('서버 연결이 필요합니다.'); return; }
+    const res = await fetch('/api/sync/state', { headers: authHeaders() });
+    if (res.ok) {
+      const j = await res.json();
+      if (!j.exists || !j.state) { showToast('서버에 저장된 동기화 데이터가 없습니다.'); return; }
+      applyLoadedPayload(j.state); saveState(); renderWatchlistBar(); refreshActiveView();
+      showToast(`☁ 서버 상태 복원 완료 (${j.updatedAt})`);
+    }
+  });
+
+  $('exportBrainBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(buildSerializableState(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `entity_brain_v70_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    showToast('엔티티 v7.0 뇌 JSON 백업 완료');
+  });
+  $('importBrainInput').addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try { const p = JSON.parse(reader.result); if (!Array.isArray(p.watchlist)) throw new Error(); applyLoadedPayload(p); saveState(); renderWatchlistBar(); refreshActiveView(); showToast('뇌 JSON 복원 완료'); }
+      catch (err) { showToast('유효한 엔티티 뇌 JSON 파일이 아닙니다.'); }
+    };
+    reader.readAsText(file);
+  });
+
+  $('applyCalBtn').addEventListener('click', () => {
+    const newPrice = parseFloat($('calPriceInput').value.replace(/,/g, '').trim());
+    if (!Number.isFinite(newPrice) || newPrice <= 0) { showToast('올바른 양수 현재가를 입력해 주세요.'); return; }
+    const d = ensureStockData(state.activeSymbol), mode = $('calModeSelect').value, factor = newPrice / (d.price || 1);
+    const newCandles = d.candles.map((c, idx) => mode === 'rescale'
+      ? { ...c, open: +(c.open * factor).toFixed(4), high: +(c.high * factor).toFixed(4), low: +(c.low * factor).toFixed(4), close: +(c.close * factor).toFixed(4) }
+      : (idx === d.candles.length - 1 ? { ...c, close: newPrice, high: Math.max(c.high, newPrice), low: Math.min(c.low, newPrice) } : c));
+    state.stockData[d.symbol] = buildStockRecord(d.symbol, d.name, d.currency, newCandles, 'USER_CALIBRATED', true, d.fundamentals, d.news);
+    $('senTarget').dataset.sym = ''; saveState(); renderWatchlistBar(); refreshActiveView();
+    showToast(`${d.name} 현재가가 ${fmtPrice(newPrice, d.currency)}로 보정되었습니다.`);
+  });
+
+  $('pasteTableInput').addEventListener('input', () => {
+    const rows = parsePastedTable($('pasteTableInput').value);
+    $('pastePreviewStatus').textContent = rows.length ? `✓ ${rows.length}거래일 감지됨 (${rows[0].date} ~ ${rows[rows.length - 1].date})` : '유효한 날짜/가격 행을 찾지 못했습니다.';
+  });
+  $('loadSampleNaverBtn').addEventListener('click', () => {
+    $('pasteTableInput').value = '2026.12.18\t58,400\t상승 900\t57,800\t58,900\t57,500\t14,210,300\n2026.12.17\t57,500\t하락 400\t57,900\t58,100\t57,200\t11,830,100\n2026.12.16\t57,900\t상승 1,100\t57,000\t58,200\t56,900\t15,400,200';
+    $('pasteTableInput').dispatchEvent(new Event('input'));
+  });
+  $('csvFileInput').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { $('pasteTableInput').value = r.result; $('pasteTableInput').dispatchEvent(new Event('input')); }; r.readAsText(f);
+  });
+  $('applyPasteBtn').addEventListener('click', () => {
+    const rows = parsePastedTable($('pasteTableInput').value);
+    if (rows.length < 2) { showToast('최소 2거래일 이상 붙여넣어 주세요.'); return; }
+    const d = ensureStockData(state.activeSymbol);
+    let finalCandles = rows;
+    if (rows.length < 80) {
+      const factor = rows[0].close / (d.candles[d.candles.length - 1].close || 1);
+      finalCandles = [...d.candles.slice(0, -rows.length).map(c => ({ ...c, open: +(c.open * factor).toFixed(4), high: +(c.high * factor).toFixed(4), low: +(c.low * factor).toFixed(4), close: +(c.close * factor).toFixed(4) })), ...rows];
+    }
+    state.stockData[d.symbol] = buildStockRecord(d.symbol, d.name, d.currency, finalCandles, rows.length >= 80 ? 'PASTED_REAL_DATA' : 'HYBRID_REAL_DATA', true, d.fundamentals, d.news);
+    $('senTarget').dataset.sym = ''; saveState(); renderWatchlistBar(); refreshActiveView();
+    showToast(`${rows.length}일 실데이터 적용 완료`);
+  });
+
+  // Modals
+  $('openAddModalBtn').addEventListener('click', () => { renderCatalog(); $('addModal').classList.remove('hidden'); });
+  $('closeAddModalBtn').addEventListener('click', () => $('addModal').classList.add('hidden'));
+  document.querySelectorAll('.add-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.add-tab-btn').forEach(b => b.className = 'add-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400');
+    btn.className = 'add-tab-btn px-3 py-1.5 rounded-lg bg-cyan-600/25 text-cyan-300 font-semibold';
+    const t = btn.dataset.addtab;
+    $('addPanelCatalog').classList.toggle('hidden', t !== 'catalog');
+    $('addPanelCustom').classList.toggle('hidden', t !== 'custom');
+    $('addPanelBulk').classList.toggle('hidden', t !== 'bulk');
+  }));
+  $('catalogSearch').addEventListener('input', renderCatalog);
+  $('catalogFilter').addEventListener('change', renderCatalog);
+  $('catalogGrid').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-cat-toggle]'); if (!btn) return;
+    const sym = btn.dataset.catToggle;
+    if (state.watchlist.some(w => w.symbol === sym)) removeStock(sym);
+    else { const c = CATALOG.find(x => x.symbol === sym); addStockItem(c.symbol, c.name, c.curr); if (state.serverOnline) syncStockFromServer(c.symbol, true); }
+    renderCatalog();
+  });
+  $('addCustomConfirmBtn').addEventListener('click', async () => {
+    const sym = $('custSymbol').value.trim(); if (!sym) return;
+    const resolved = /^\d{6}$/.test(sym) ? sym + '.KS' : sym.toUpperCase();
+    const p = parseFloat($('custPrice').value);
+    addStockItem(resolved, $('custName').value.trim() || resolved, $('custCurr').value, Number.isFinite(p) && p > 0 ? p : null);
+    $('addModal').classList.add('hidden'); await selectStock(resolved);
+  });
+  $('addBulkConfirmBtn').addEventListener('click', () => {
+    let added = 0;
+    for (const line of $('bulkAddTextarea').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
+      const parts = line.split(/[\s,]+/), rawSym = parts[0];
+      const sym = /^\d{6}$/.test(rawSym) ? rawSym + '.KS' : rawSym.toUpperCase();
+      const maybePrice = parts.length >= 2 && !isNaN(parseFloat(parts[parts.length - 1])) ? parseFloat(parts[parts.length - 1]) : null;
+      const name = parts.length >= 2 && isNaN(parseFloat(parts[1])) ? parts[1] : sym;
+      if (addStockItem(sym, name, sym.endsWith('.KS') || sym.endsWith('.KQ') ? 'KRW' : 'USD', maybePrice)) added++;
+    }
+    $('addModal').classList.add('hidden'); showToast(`${added}개 종목 일괄 추가 완료`);
+  });
+
+  $('openManageModalBtn').addEventListener('click', () => { renderManageList(); $('manageModal').classList.remove('hidden'); });
+  $('closeManageModalBtn').addEventListener('click', () => $('manageModal').classList.add('hidden'));
+  $('closeManageModalBtn2').addEventListener('click', () => $('manageModal').classList.add('hidden'));
+  $('manageList').addEventListener('change', (e) => { if (e.target.classList.contains('manage-auto')) { const it = state.watchlist.find(w => w.symbol === e.target.dataset.sym); if (it) { it.autoLearn = e.target.checked; saveState(); } } });
+  $('deleteSelectedBtn').addEventListener('click', () => {
+    const checked = Array.from(document.querySelectorAll('.manage-chk:checked')).map(c => c.value);
+    if (!checked.length || state.watchlist.length - checked.length < 1) { showToast('최소 1개 종목은 남겨두어야 합니다.'); return; }
+    state.watchlist = state.watchlist.filter(w => !checked.includes(w.symbol));
+    if (!state.watchlist.some(w => w.symbol === state.activeSymbol)) state.activeSymbol = state.watchlist[0].symbol;
+    saveState(); renderWatchlistBar(); renderManageList(); refreshActiveView();
+    showToast(`${checked.length}개 종목 삭제 완료`);
+  });
+
+  // PIN Auth
+  async function submitPin() {
+    const pin = $('pinInput').value.trim(); if (!pin) return;
+    try {
+      const res = await fetch('/api/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+      if (!res.ok) { $('pinError').textContent = 'PIN 번호가 올바르지 않습니다.'; $('pinError').classList.remove('hidden'); return; }
+      const j = await res.json(); state.pinToken = j.token || ''; sessionStorage.setItem(SESSION_PIN_KEY, state.pinToken);
+      $('pinModal').classList.add('hidden'); $('pinError').classList.add('hidden');
+      await Promise.all([fetchMacroFromServer(), syncStockFromServer(state.activeSymbol), fetchServerAlerts()]);
+    } catch (e) { $('pinError').textContent = '서버 인증 실패'; $('pinError').classList.remove('hidden'); }
+  }
+  $('pinSubmitBtn').addEventListener('click', submitPin);
+  $('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPin(); });
+  $('pinOfflineBtn').addEventListener('click', () => { state.serverOnline = false; setServerModeUI(false); $('pinModal').classList.add('hidden'); });
+
+  // ---------------------------------------------------------------------------
+  // Boot Sequence
+  // ---------------------------------------------------------------------------
+  async function boot() {
+    loadState(); startIrisLoop(); ensureStockData(state.activeSymbol);
+    renderWatchlistBar(); refreshActiveView();
+    const ready = await checkServerHealth();
+    if (ready) {
+      await Promise.all([fetchMacroFromServer(), syncStockFromServer(state.activeSymbol, false), fetchServerAlerts()]);
+    } else {
+      renderMacroStrip();
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
